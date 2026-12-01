@@ -44,9 +44,11 @@ def figura(wpx, hpx, estilo):
     ax.plot(0, 1, "^", color=NAVY, ms=9, transform=ax.get_xaxis_transform(), clip_on=False)
     ax.set_ylabel("Custo de operação", fontsize=21, color=NAVY, labelpad=12, fontweight=700)
     yl = -0.035
-    ax.text(0.5, yl, "Água guardada ao fim do período", transform=ax.transAxes, fontsize=21, color=NAVY, va="top", ha="center", fontweight=700)
-    ax.text(0.0, yl, "← usar agora", transform=ax.transAxes, fontsize=19, color=CINZA, va="top")
-    ax.text(1.0, yl, "guardar →", transform=ax.transAxes, fontsize=19, color=CINZA, va="top", ha="right")
+    xl, esq, dir_ = (("Volume do reservatório ao fim do período", "volume 0 %", "volume 100 %") if estilo == "D"
+                     else ("Água guardada ao fim do período", "← usar agora", "guardar →"))
+    ax.text(0.5, yl, xl, transform=ax.transAxes, fontsize=21, color=NAVY, va="top", ha="center", fontweight=700)
+    ax.text(0.0, yl, esq, transform=ax.transAxes, fontsize=19, color=CINZA, va="top")
+    ax.text(1.0, yl, dir_, transform=ax.transAxes, fontsize=19, color=CINZA, va="top", ha="right")
 
     lw = 4.2
     if estilo == "A":
@@ -80,6 +82,26 @@ def figura(wpx, hpx, estilo):
                 color=CINZA, va="center", ha="center", linespacing=1.4)
         ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=3, frameon=False, fontsize=20,
                   handlelength=2.2, columnspacing=2.4, labelcolor=NAVY)
+    elif estilo == "D":  # final: áreas claras sob as parcelas, soma em preto, ótimo com tracejados até os eixos
+        from matplotlib.colors import to_rgb
+        for y, cor in ((cf, CF), (ci, CI)):            # área clara em degradê: forte junto à curva, some no eixo
+            poly = ax.fill_between(v, 0, y, color="none", lw=0)
+            g = np.zeros((256, 2, 4)); g[..., :3] = to_rgb(cor)
+            g[..., 3] = np.linspace(0, 0.20, 256)[:, None]
+            im = ax.imshow(g, extent=[0, 1, 0, 2.0], origin="lower", aspect="auto", interpolation="bilinear", zorder=1)
+            im.set_clip_path(poly.get_paths()[0], transform=ax.transData)
+        ax.plot(v, ci, color=CI, lw=3.6, solid_capstyle="round")
+        ax.plot(v, cf, color=CF, lw=3.6, solid_capstyle="round")
+        ax.plot(v, tot, color=TOT, lw=5.5, solid_capstyle="round")
+        ax.hlines(t0, 0, v0, color=TEAL, lw=1.8, ls=(0, (4, 4)))
+        ax.vlines(v0, 0, t0, color=TEAL, lw=1.8, ls=(0, (4, 4)))
+        ax.plot(v0, t0, "o", ms=24, color=TEAL, alpha=0.18, zorder=5)
+        ax.plot(v0, t0, "o", ms=12, color=TEAL, mec="white", mew=2.5, zorder=6)
+        ax.text(v0, t0 + 0.10, "decisão ótima", ha="center", va="bottom", fontsize=22, color=TEAL, fontweight=700)
+        ax.text(0.995, 0.80, "Custo imediato", color=CI, fontsize=22, fontweight=700, ha="right", va="center")
+        ax.text(0.995, cf[-1] + 0.08, "Custo futuro", color=CF, fontsize=22, fontweight=700, ha="right", va="bottom")
+        i2 = int(0.10 * len(v))
+        ax.text(v[i2] + 0.02, tot[i2], "Custo total", color=TOT, fontsize=22, fontweight=700, ha="left", va="bottom")
     else:  # C: custo total em destaque; parcelas finas; rótulos diretos nas curvas
         ax.plot(v, ci, color=CI, lw=3.2, alpha=0.95)
         ax.plot(v, cf, color=CF, lw=3.2, alpha=0.95)
@@ -96,7 +118,7 @@ def figura(wpx, hpx, estilo):
         ax.text(v[i2] + 0.02, tot[i2], "custo total", color=TOT, fontsize=21, fontweight=700, ha="left", va="bottom")
         ax.text(0.5, 1.06, "Custo total = custo imediato + custo futuro", transform=ax.transAxes, ha="center",
                 fontsize=20, color=NAVY)
-    buf = io.StringIO(); fig.savefig(buf, format="svg", transparent=True); plt.close(fig)
+    buf = io.StringIO(); fig.savefig(buf, format="svg", transparent=True, dpi=200); plt.close(fig)
     svg = buf.getvalue()
     svg = svg[svg.index("<svg"):]
     svg = re.sub(r'width="[\d.]+pt" height="[\d.]+pt"', f'width="{wpx}" height="{hpx}"', svg, count=1)
@@ -133,7 +155,7 @@ def montar(estilo):
     s, h = "", ""
     gx, gw, gh = 790, 1030, 480
     h += div(gx, Y0 - 10, gw, None, figura(gw, gh, estilo))
-    h += div(X0, Y0, 600, None, '<div class="h2" style="margin-bottom:14px">Conceito de valor da água</div>' + AG + cadeia(estilo)
+    h += div(X0, Y0, 600, None, '<div class="h2" style="margin-bottom:14px">Conceito de valor da água</div>' + AG + cadeia("A" if estilo == "D" else estilo)
              + '<div class="sm" style="font-size:22px">Os modelos de horizonte maior entregam aos menores o valor da água guardada [8–11].</div>', "tx")
     s += hr(X0, X1, 672)
     h += div(X0, 694, W, None, "Na microrrede, o mesmo dilema", "h2")
@@ -145,5 +167,5 @@ def montar(estilo):
 
 
 if __name__ == "__main__":
-    for e in "ABC":
+    for e in "ABCD":
         print(montar(e))
