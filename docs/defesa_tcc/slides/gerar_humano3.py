@@ -324,7 +324,7 @@ def s36():
 
 # ===================================================================== montagem do mix
 ORIG = None                                   # mantém o html do deck aprovado
-MIX = {1: ORIG, 2: ORIG, 3: "HA_03", 4: "HB1_04", 5: "HB1_05", 6: "HB2_06", 7: "HB1_07", 8: s08, 9: "HA_09",
+MIX = {1: ORIG, 2: ORIG, 3: "HA_03", 4: "HB1_04", 5: "H5D_05", 6: "HB2_06", 7: "HB1_07", 8: s08, 9: "HA_09",
        10: lambda: H2.s10("M"), 11: lambda: H2.s11("M"), 12: "HB2_12", 13: s13, 14: "HB2_14", 15: s15, 16: ORIG, 17: "HA_17",
        18: ORIG, 19: s19, 20: ORIG, 21: ORIG, 22: "HA_22", 23: ORIG, 24: "HB1_24", 25: lambda: s_config("ct", 25),
        26: "HB1_26", 27: lambda: s_config("emb", 27), 28: s28, 29: ORIG, 30: "HA_30", 31: s31, 32: "HB_32", 33: s33,

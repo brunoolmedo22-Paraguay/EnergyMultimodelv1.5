@@ -129,7 +129,8 @@ def cadeia(estilo):
     if estilo == "A":   # cadeia grande em linha, com o horizonte embaixo
         cel = "".join(f'<div><div style="font:800 36px Manrope;color:{c}">{n}</div>'
                       f'<div style="font:600 19px Manrope;color:#5B6675;margin-top:2px;white-space:nowrap">{hz}</div></div>'
-                      + ('<div style="font:400 36px Manrope;color:#9AA5B1;padding:0 12px">→</div>' if i < 2 else "")
+                      + ('<div style="padding:12px 16px 0"><svg width="46" height="24" viewBox="0 0 46 24"><path d="M3 12H38M28 4l10 8-10 8" '
+                         'fill="none" stroke="#7B8794" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' if i < 2 else "")
                       for i, (n, hz, c) in enumerate(SEQ))
         return f'<div style="display:flex;align-items:flex-start;margin:34px 0 14px">{cel}</div>'
     if estilo == "B":   # degraus: cada modelo com horizonte menor
@@ -165,7 +166,9 @@ def montar(estilo):
     cw = (W - 2 * 80) / 3
     for i, (t, d) in enumerate(COL):
         x = X0 + i * (cw + 80)
-        h += div(x, 754, cw, None, f'<div class="h3" style="margin-bottom:8px">{t}</div>{d}', "tx", "font-size:25px")
+        cor = {"Bateria": "#7B6CF6", "Célula a combustível": "#1BA39C"}.get(t) if estilo == "D" else None
+        ct = f";color:{cor}" if cor else ""
+        h += div(x, 754, cw, None, f'<div class="h3" style="margin-bottom:8px{ct}">{t}</div>{d}', "tx", "font-size:25px")
     return salvar(f"5{estilo}", 5, "Decisões com consequências futuras", s, h, FONTE)
 
 
