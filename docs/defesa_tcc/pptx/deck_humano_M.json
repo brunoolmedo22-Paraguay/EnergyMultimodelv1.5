@@ -318,5 +318,37 @@
   "html": "slides/HAP_40.html",
   "pronto": true,
   "notas": "Origem da figura do slide 5. No livro do ONS, o custo total é a soma do custo imediato e do custo futuro; o volume ótimo é onde as derivadas se anulam: ∂FCI/∂V = −∂FCF/∂V. Essa inclinação é o valor da água."
+ },
+ {
+  "n": 41,
+  "titulo": "Seleção da curva de demanda CT-046",
+  "secao": 8,
+  "html": "slides/HAP_41.html",
+  "pronto": true,
+  "notas": "Das 13 curvas A4 de dia útil da COPEL, a CT-046 é estável, mantém carga na ponta e é a mais próxima das demais. Não é representatividade estatística do setor industrial."
+ },
+ {
+  "n": 42,
+  "titulo": "Procedência dos dados de entrada",
+  "secao": 8,
+  "html": "slides/HAP_42.html",
+  "pronto": true,
+  "notas": "De onde vem cada dado e qual é a sua natureza."
+ },
+ {
+  "n": 43,
+  "titulo": "Modelo eletroquímico da PEMFC",
+  "secao": 8,
+  "html": "slides/HAP_43.html",
+  "pronto": true,
+  "notas": "Parâmetros identificados por mínimos quadrados nas curvas de tensão; N e Uf pelas escalas de potência e eficiência."
+ },
+ {
+  "n": 44,
+  "titulo": "Software e formulação",
+  "secao": 8,
+  "html": "slides/HAP_44.html",
+  "pronto": true,
+  "notas": "Bibliotecas e como o MILP de cada janela é montado e aceito."
  }
 ]
