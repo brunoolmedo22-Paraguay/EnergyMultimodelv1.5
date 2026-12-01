@@ -1,0 +1,5 @@
+Fontes do PPTX editável (SIL Open Font License, Google Fonts).
+Instale-as ANTES de abrir SEEDS_Defesa_humano_M.pptx (Windows: botão direito > Instalar para todos os usuários; macOS: duplo clique > Instalar).
+- Manrope: todo o texto corrido.
+- Source Sans 3 e Archivo: legendas dos gráficos do SEEDS (slides 31 e 33).
+Os títulos usam Georgia (já vem no Windows e no macOS; tem as mesmas medidas da Gelasio do PDF).
