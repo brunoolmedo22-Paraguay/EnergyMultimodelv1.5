@@ -17,15 +17,20 @@ def separador():
 
 
 def ons_custo_total():
-    h = div(X0, Y0 - 4, 840, 720, f'<img src="{A}ons_fig316_p98.png" style="height:100%;display:block">')
-    h += div(1110, Y0 + 6, 300, None, f'<img src="{A}ons_capa.png" style="width:300px;display:block;border:1px solid #DCE3E2">')
-    h += div(1110, Y0 + 350, 700, None,
-             '<div style="font:700 28px Gelasio,serif;color:#14213D;margin-bottom:12px">ONS (2020), p. 98</div>'
-             '<div style="font:500 23px/1.5 Manrope;color:#2D3748">Figura 3.16 e equações (3.1)–(3.2): o custo total é '
-             'mínimo quando as inclinações do custo imediato e do custo futuro se anulam.</div>'
-             f'<div style="font:500 19px/1.5 Manrope;color:#5B6675;margin-top:22px">{ONS}</div>')
-    return salvar("AP", 40, "Função de custo total no planejamento do SIN", vr(1040, Y0, 896), h,
-                  "Fonte: reprodução de ONS (2020), p. 98, Fig. 3.16 e eqs. (3.1)–(3.2).")
+    h = div(X0, Y0, 930, 724, f'<img src="{A}ons_fig316_figura.png" style="height:100%;display:block">')
+    sig = "".join(f'<div style="display:flex;gap:18px;margin-bottom:10px"><b style="width:76px;font:700 26px Gelasio,serif;color:#14213D">{a}</b>'
+                  f'<span style="font:500 25px Manrope;color:#2D3748">{b}</span></div>'
+                  for a, b in (("FCT", "função de custo total"), ("FCI", "função de custo imediato"), ("FCF", "função de custo futuro")))
+    eq = lambda f, w, n: (f'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">'
+                          f'<img src="{A}{f}" style="width:{w}px;display:block"><span style="font:500 22px Manrope;color:#7B8794">({n})</span></div>')
+    h += div(1110, Y0 + 20, 700, None,
+             eq("ons_eq31.png", 290, "3.1") + eq("ons_eq32.png", 600, "3.2")
+             + f'<div style="margin-top:34px">{sig}</div>'
+             + '<div style="font:500 25px/1.5 Manrope;color:#2D3748;margin-top:26px">O custo total é mínimo quando as inclinações '
+               'do custo imediato e do custo futuro se anulam.</div>'
+             + f'<div style="font:500 20px/1.5 Manrope;color:#5B6675;margin-top:28px">{ONS} p. 98, Fig. 3.16 e eqs. (3.1)–(3.2).</div>')
+    return salvar("AP", 40, "Função de custo total no planejamento do SIN", vr(1060, Y0, 896), h,
+                  "Fonte: reprodução de ONS (2020), p. 98.")
 
 
 # (título no deck, gerador, nota do orador)
