@@ -302,5 +302,21 @@
   "html": "slides/slide38_aprovado.html",
   "pronto": true,
   "notas": "Agradeço à banca pela leitura e pelas contribuições, ao CNPq pelo apoio financeiro ao projeto, e à UNILA e ao curso de Engenharia de Energia. O SEEDS está aberto: quem quiser pode acessá-lo agora pelo QR code. Obrigado."
+ },
+ {
+  "n": 39,
+  "titulo": "Apêndice",
+  "secao": 8,
+  "html": "slides/HAP_39.html",
+  "pronto": true,
+  "notas": "Slides de apoio: só aparecem se a banca perguntar."
+ },
+ {
+  "n": 40,
+  "titulo": "Função de custo total no planejamento do SIN",
+  "secao": 8,
+  "html": "slides/HAP_40.html",
+  "pronto": true,
+  "notas": "Origem da figura do slide 5. No livro do ONS, o custo total é a soma do custo imediato e do custo futuro; o volume ótimo é onde as derivadas se anulam: ∂FCI/∂V = −∂FCF/∂V. Essa inclinação é o valor da água."
  }
 ]

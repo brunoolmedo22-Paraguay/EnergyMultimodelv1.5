@@ -346,6 +346,9 @@ def montar(so=None):
             x["html"] = f"slides/{f}.html"
         elif f is not None:
             x["html"] = f()
+    import gerar_apendice as AP                 # apêndice no fim: slides de apoio para a arguição
+    for i, (tit, f, nota) in enumerate(AP.APENDICE):
+        deck.append({"n": len(deck) + 1, "titulo": tit, "secao": 8, "html": f(), "pronto": True, "notas": nota})
     json.dump(deck, open(os.path.join(D, "..", "pptx", "deck_humano_M.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 

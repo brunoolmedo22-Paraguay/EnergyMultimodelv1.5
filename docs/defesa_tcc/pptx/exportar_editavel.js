@@ -11,6 +11,7 @@ const DECK = process.env.DECK || "deck.json", SAIDA = process.env.SAIDA || "SEED
 const deck = JSON.parse(fs.readFileSync(path.join(__dirname, DECK), "utf8"));
 const SEC = ["Contexto e objetivos", "Fundamentação teórica", "Desenvolvimento do SEEDS", "Estudos de caso",
              "Demonstração do SEEDS", "Resultados", "Conclusões e trabalhos futuros"];
+const SEC_EXTRA = { 8: "Apêndice" };
 // Gelasio é métrico-compatível com Georgia (instalada no Windows e no macOS)
 const FONTE = { Gelasio: "Georgia" };
 const P = (px) => px / 144;            // 1920 px = 13,333 pol.
@@ -95,7 +96,7 @@ function extrair() {
     await pg.waitForTimeout(50);
     const fundo = path.join(IMG, `s${String(n).padStart(2, "0")}.png`);
     await pg.screenshot({ path: fundo });
-    const titSec = sec ? `${String(sec).padStart(2, "0")} · ${SEC[sec - 1]}` : "Abertura";
+    const titSec = SEC_EXTRA[sec] || (sec ? `${String(sec).padStart(2, "0")} · ${SEC[sec - 1]}` : "Abertura");
     if (sec !== secAtual) { pres.addSection({ title: titSec }); secAtual = sec; }
     const s = pres.addSlide({ masterName: "SLIDE", sectionTitle: titSec });
     s.addImage({ path: fundo, x: 0, y: 0, w: 13.333, h: 7.5, objectName: `Fundo ${n}`, altText: `Slide ${n}: ${d.titulo}` });
