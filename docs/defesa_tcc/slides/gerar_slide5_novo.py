@@ -156,7 +156,10 @@ def montar(estilo):
     gx, gw, gh = 790, 1030, 480
     h += div(gx, Y0 - 10, gw, None, figura(gw, gh, estilo))
     h += div(X0, Y0, 600, None, '<div class="h2" style="margin-bottom:14px">Conceito de valor da água</div>' + AG + cadeia("A" if estilo == "D" else estilo)
-             + '<div class="sm" style="font-size:22px">Os modelos de horizonte maior entregam aos menores o valor da água guardada [8–11].</div>', "tx")
+             + ("" if estilo == "D" else '<div class="sm" style="font-size:22px">Os modelos de horizonte maior entregam aos menores o valor da água guardada [8–11].</div>'), "tx")
+    if estilo == "D":   # frase centrada na vertical entre a cadeia e a linha (y = 672)
+        h += div(X0, 466, 600, 206, '<div style="font:italic 700 25px/1.45 Manrope;color:#14213D">Os modelos de horizonte maior entregam '
+                 'aos menores o valor da água guardada [8–11].</div>', "", "display:flex;align-items:center")
     s += hr(X0, X1, 672)
     h += div(X0, 694, W, None, "Na microrrede, o mesmo dilema", "h2")
     cw = (W - 2 * 80) / 3
