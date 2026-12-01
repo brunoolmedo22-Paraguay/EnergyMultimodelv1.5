@@ -297,6 +297,14 @@
  },
  {
   "n": 38,
+  "titulo": "Referências",
+  "secao": 7,
+  "html": "slides/HREF_B_38.html",
+  "pronto": true,
+  "notas": "Referências citadas nos slides, com a numeração do artigo, agrupadas por tema."
+ },
+ {
+  "n": 39,
   "titulo": "Agradecimentos",
   "secao": 7,
   "html": "slides/slide38_aprovado.html",
@@ -304,7 +312,7 @@
   "notas": "Agradeço à banca pela leitura e pelas contribuições, ao CNPq pelo apoio financeiro ao projeto, e à UNILA e ao curso de Engenharia de Energia. O SEEDS está aberto: quem quiser pode acessá-lo agora pelo QR code. Obrigado."
  },
  {
-  "n": 39,
+  "n": 40,
   "titulo": "Apêndice",
   "secao": 8,
   "html": "slides/HAP_39.html",
@@ -312,7 +320,7 @@
   "notas": "Slides de apoio: só aparecem se a banca perguntar."
  },
  {
-  "n": 40,
+  "n": 41,
   "titulo": "Função de custo total no planejamento do SIN",
   "secao": 8,
   "html": "slides/HAP_40.html",
@@ -320,7 +328,7 @@
   "notas": "Origem da figura do slide 5. No livro do ONS, o custo total é a soma do custo imediato e do custo futuro; o volume ótimo é onde as derivadas se anulam: ∂FCI/∂V = −∂FCF/∂V. Essa inclinação é o valor da água."
  },
  {
-  "n": 41,
+  "n": 42,
   "titulo": "Seleção da curva de demanda CT-046",
   "secao": 8,
   "html": "slides/HAP_41.html",
@@ -328,7 +336,7 @@
   "notas": "Das 13 curvas A4 de dia útil da COPEL, a CT-046 é estável, mantém carga na ponta e é a mais próxima das demais. Não é representatividade estatística do setor industrial."
  },
  {
-  "n": 42,
+  "n": 43,
   "titulo": "Procedência dos dados de entrada",
   "secao": 8,
   "html": "slides/HAP_42.html",
@@ -336,7 +344,7 @@
   "notas": "De onde vem cada dado e qual é a sua natureza."
  },
  {
-  "n": 43,
+  "n": 44,
   "titulo": "Modelo eletroquímico da PEMFC",
   "secao": 8,
   "html": "slides/HAP_43.html",
@@ -344,7 +352,7 @@
   "notas": "Parâmetros identificados por mínimos quadrados nas curvas de tensão; N e Uf pelas escalas de potência e eficiência."
  },
  {
-  "n": 44,
+  "n": 45,
   "titulo": "Software e formulação",
   "secao": 8,
   "html": "slides/HAP_44.html",

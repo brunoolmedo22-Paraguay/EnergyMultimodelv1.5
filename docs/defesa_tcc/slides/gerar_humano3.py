@@ -346,6 +346,12 @@ def montar(so=None):
             x["html"] = f"slides/{f}.html"
         elif f is not None:
             x["html"] = f()
+    import gerar_referencias as RF              # referências antes do «Obrigado!» (proposta B, por tema)
+    i38 = next(i for i, x in enumerate(deck) if x["n"] == 38)
+    deck.insert(i38, {"n": 38, "titulo": "Referências", "secao": deck[i38]["secao"], "html": RF.proposta_b(), "pronto": True,
+                      "notas": "Referências citadas nos slides, com a numeração do artigo, agrupadas por tema."})
+    for k, x in enumerate(deck):
+        x["n"] = k + 1
     import gerar_apendice as AP                 # apêndice no fim: slides de apoio para a arguição
     for i, (tit, f, nota) in enumerate(AP.APENDICE):
         deck.append({"n": len(deck) + 1, "titulo": tit, "secao": 8, "html": f(), "pronto": True, "notas": nota})
