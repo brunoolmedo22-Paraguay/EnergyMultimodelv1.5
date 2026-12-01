@@ -193,13 +193,15 @@ def _rec(G, v, r, x, w, h_eq, eqpx, figura="", yv=None, wv=None):
     k, icn, cor, nome, modelo, ref, entra, sai, _ = r
     al = "flex-start" if v == "B1" else "center"
     s, h = "", ""
-    h += div(x, Y0, w, None, nome, "h2", f"font-size:34px;{'text-align:center' if v == 'B2' else ''}")
-    h += div(x, Y0 + 50, w, None, f"{modelo}, {ref.replace(' · ', '; ')}", "sm", f"font-size:22px;{'text-align:center' if v == 'B2' else ''}")
+    ctr = 'text-align:center' if v != 'B1' else ''
+    cti = f';color:{cor}' if v == 'M' else ''                 # mix final: título na cor do recurso
+    h += div(x, Y0, w, None, nome, "h2", f"font-size:34px;{ctr}{cti}")
+    h += div(x, Y0 + 50, w, None, f"{modelo}, {ref.replace(' · ', '; ')}", "sm", f"font-size:22px;{ctr}")
     ye = Y0 + 150
     h += eqd(G.SVG[k], x, ye, w, h_eq, eqpx, al, G.NUM[k])
     s += figura
     h += div(x, yv or ye + h_eq + 30, wv or w, None, _vars(G, k))
-    h += div(x, 856, w, None, f"{entra} → <b style='color:{cor}'>{sai}</b>", "sm", f"font-size:21px;{'text-align:center' if v == 'B2' else ''}")
+    h += div(x, 856, w, None, f"{entra} → <b style='color:{cor}'>{sai}</b>", "sm", f"font-size:21px;{ctr}")
     return s, h
 
 
