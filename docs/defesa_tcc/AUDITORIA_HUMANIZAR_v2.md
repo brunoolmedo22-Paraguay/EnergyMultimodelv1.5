@@ -82,7 +82,7 @@ são figuras autênticas; a letra de 16 px nas referências (é o normal num sli
 
 ## Placar
 
-- **Presentação (37 slides):** 23 ✅, 13 ⚠️, 1 ❌. Na primeira auditoria quase todos tinham algum dos padrões.
+- **Apresentação (37 slides):** 23 ✅, 13 ⚠️, 1 ❌. Na primeira auditoria quase todos tinham algum dos padrões.
 - **Referências e apêndice (7 slides):** todos ✅.
 
 ## Se quiser dar o último passo (do mais barato ao mais caro)
