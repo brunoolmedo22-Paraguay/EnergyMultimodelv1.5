@@ -185,12 +185,17 @@ function decompor() {
     const filhos = [...c.children].filter((k) => !IGNORA.has(k.tagName.toLowerCase()) && visSvg(k));
     if (filhos.length <= 40) { filhos.forEach(svgEl); return; }
     // muitas peças pequenas seguidas (barras, marcas, ticks) → uma imagem por sequência
-    let seq = [];
-    const fecha = () => { if (seq.length >= 4) imagem(seq); else seq.forEach(svgEl); seq = []; };
+    let seq = [], sb = null;
+    const fecha = () => { if (seq.length >= 4) imagem(seq); else seq.forEach(svgEl); seq = []; sb = null; };
     for (const k of filhos) {
       const q = k.getBoundingClientRect(), tag = k.tagName.toLowerCase();
       const peq = q.width * q.height < 2500 && !(tag === "g" && k.children.length > 3);
-      if (peq) seq.push(k); else { fecha(); svgEl(k); }
+      if (!peq) { fecha(); svgEl(k); continue; }
+      const G = 70;                                    // só junta peças vizinhas (sem pontes entre colunas)
+      if (sb && (q.left > sb.r + G || q.right < sb.l - G || q.top > sb.b + G || q.bottom < sb.t - G)) fecha();
+      seq.push(k);
+      sb = sb ? { l: Math.min(sb.l, q.left), r: Math.max(sb.r, q.right), t: Math.min(sb.t, q.top), b: Math.max(sb.b, q.bottom) }
+              : { l: q.left, r: q.right, t: q.top, b: q.bottom };
     }
     fecha();
   }
@@ -208,6 +213,15 @@ function decompor() {
       return;
     }
     if (el !== document.body) formaHTML(el);
+    if (tag === "li" && getComputedStyle(el).display === "list-item" && getComputedStyle(el).listStyleType !== "none") {
+      const rg = document.createRange(); rg.selectNodeContents(el);
+      const r0 = [...rg.getClientRects()].find((q) => q.width > 0);
+      if (r0) {
+        const fs = parseFloat(getComputedStyle(el).fontSize), id = "u" + uid++;
+        el.setAttribute("data-mk", id);
+        itens.push({ tipo: "img", id, mk: true, x: r0.left - 1.3 * fs, y: r0.top, w: 1.3 * fs - 1, h: r0.height, pad: 1 });
+      }
+    }
     texto(el);
     for (const c of el.children) html(c);
   }
@@ -221,6 +235,7 @@ function decompor() {
     body *{visibility:hidden!important;animation:none!important}
     [data-cap],[data-cap] *{visibility:visible!important}
     [data-cap-own]{visibility:visible!important}
+    [data-mkcap]{visibility:visible!important} [data-mkcap] *{visibility:hidden!important}
     defs,defs *,clipPath,clipPath *,mask,mask *,marker,marker *,pattern,pattern *,symbol,symbol *,
     linearGradient,linearGradient *,radialGradient,radialGradient *,filter,filter *{visibility:visible!important}`;
   document.head.appendChild(st);
@@ -256,12 +271,14 @@ const hexA = (o) => (o && o.a < 0.999 ? Math.round((1 - Math.max(0, o.a)) * 100)
       const x = Math.max(0, it.x - it.pad), y = Math.max(0, it.y - it.pad);
       const w = Math.min(1920, it.x + it.w + it.pad) - x, h = Math.min(1080, it.y + it.h + it.pad) - y;
       if (w < 1 || h < 1) { it.skip = true; continue; }
-      await pg.evaluate(([id, own]) => { for (const e of document.querySelectorAll(own ? `[data-own="${id}"]` : `[data-u="${id}"]`))
-        e.setAttribute(own ? "data-cap-own" : "data-cap", "1"); }, [it.id, it.own]);
+      await pg.evaluate(([id, own, mk]) => {
+        if (mk) { const e = document.querySelector(`[data-mk="${id}"]`); if (e) e.setAttribute("data-mkcap", "1"); return; }
+        for (const e of document.querySelectorAll(own ? `[data-own="${id}"]` : `[data-u="${id}"]`))
+          e.setAttribute(own ? "data-cap-own" : "data-cap", "1"); }, [it.id, it.own, !!it.mk]);
       it.arq = path.join(IMG, `s${nn}_${String(++k).padStart(3, "0")}.png`);
       it.box = { x, y, w, h };
       await pg.screenshot({ path: it.arq, clip: { x, y, width: w, height: h }, omitBackground: true });
-      await pg.evaluate(() => { for (const e of document.querySelectorAll("[data-cap],[data-cap-own]")) { e.removeAttribute("data-cap"); e.removeAttribute("data-cap-own"); } });
+      await pg.evaluate(() => { for (const e of document.querySelectorAll("[data-cap],[data-cap-own],[data-mkcap]")) { e.removeAttribute("data-cap"); e.removeAttribute("data-cap-own"); e.removeAttribute("data-mkcap"); } });
     }
     // resíduo: fundo do slide sem as peças exportadas
     await pg.evaluate(() => {
@@ -270,7 +287,8 @@ const hexA = (o) => (o && o.a < 0.999 ? Math.round((1 - Math.max(0, o.a)) * 100)
       st.textContent = `defs *,clipPath *,mask *,marker *,pattern *,symbol *{visibility:visible!important}
         [data-u]{visibility:hidden!important}
         [data-hs]{background-color:transparent!important;border-color:transparent!important}
-        [data-own]{background-image:none!important;background-color:transparent!important}`;
+        [data-own]{background-image:none!important;background-color:transparent!important}
+        [data-mk]::marker{color:transparent!important}`;
       document.head.appendChild(st);
     });
     await pg.waitForTimeout(30);

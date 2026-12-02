@@ -40,6 +40,7 @@ def tit(t):
 
 def esc(t):
     t = html.escape(t)
+    t = t.replace("[clique]", '<span class="clk">▶ clique</span>')
     t = re.sub(r"\[([a-zà-ú«][^\]]*)\]", r'<span class="cue">\1</span>', t)   # gestos; citações [n] ficam como estão
     return t
 
@@ -88,6 +89,10 @@ table.cr tr.demo td { background: #EEF6F4; font-weight:700; color: var(--navy); 
 .slide.peq img { width: 46%; }
 .fala { margin-top: 4mm; font-size: 11pt; line-height: 1.6; color: #1A2233; }
 .fala p { margin: 0 0 2.6mm 0; }
+.clk { display:inline-block; font: 800 8.6pt Manrope; color:#fff; background: var(--teal); border-radius: 3px;
+       padding: 0 4px; margin-right: 2px; letter-spacing:.02em; }
+.anim { margin-top: 2mm; font-size: 9pt; color: var(--cinza); }
+.anim b { color: var(--teal); font-size: 8.2pt; letter-spacing:.06em; text-transform: uppercase; margin-right: 2mm; }
 .cue { font-style: italic; color: var(--teal); font-size: 9.4pt; }
 .cue::before { content: "["; } .cue::after { content: "]"; }
 .rot { font-size: 8.2pt; font-weight: 800; color: var(--cinza); letter-spacing: .06em; text-transform: uppercase; margin: 3.5mm 0 1.2mm; }
@@ -112,7 +117,8 @@ def bloco(x):
     curto = len(g["fala"].split()) < 18 and not g["numeros"] and not g["perguntas"]
     sec = SEC.get(int(x["secao"]), "")
     if n <= 39:
-        tm = (f'<b>{g["tempo"]}</b><br>começa aos {mmss(inicio[n])}' if n != 29
+        k = g["fala"].count("[clique]")
+        tm = (f'<b>{g["tempo"]}</b>{" · " + str(k) + (" clique" if k == 1 else " cliques") if k else ""}<br>começa aos {mmss(inicio[n])}' if n != 29
               else f'<b>{g["tempo"]}</b> de demonstração<br>começa aos {mmss(inicio[n])}')
     else:
         tm = "só se perguntarem"
@@ -120,6 +126,9 @@ def bloco(x):
          f'<h2>{n} · {html.escape(tit(x["titulo"]))}</h2></div><div class="tm">{tm}</div></div>',
          f'<div class="slide{" peq" if curto else ""}"><img src="file://{img[n]}"></div>',
          f'<div class="rot">Fala</div><div class="fala">{fala_html(g["fala"])}</div>']
+    an = GU.animacao(n)
+    if an:
+        h.append(f'<div class="anim"><b>Animação</b>{esc(" · ".join(an))}</div>')
     if g["numeros"] or g["perguntas"] or g["atencao"]:
         h.append('<div class="apoio">')
         if g["numeros"]:
@@ -158,7 +167,7 @@ def capa():
             f'<div class="leg"><b>Como ler.</b> Cada página traz o slide e, embaixo, a <b>fala</b> (o que dizer, em voz alta), '
             f'os <b>números</b> que convém saber de cor, as <b>perguntas</b> prováveis da banca com uma resposta curta, os pontos de '
             f'<b>atenção</b> e a <b>transição</b> para o slide seguinte. <span class="cue">Entre colchetes</span>: gesto ou indicação '
-            f'no slide. Os tempos supõem fala calma (≈ 138 palavras por minuto). Os slides 40 a 45 (apêndice) só entram se a banca '
+            f'no slide; <span class="clk">▶ clique</span> marca o momento de avançar a animação. Os tempos supõem fala calma (≈ 138 palavras por minuto). Os slides 40 a 45 (apêndice) só entram se a banca '
             f'perguntar.</div></section>'
             f'<section class="pag"><h2>Cronograma</h2><table class="cr"><tr><th>Nº</th><th>Slide</th><th>Tempo · início</th></tr>'
             + "".join(linhas) + "</table></section>")
