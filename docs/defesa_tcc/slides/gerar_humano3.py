@@ -355,6 +355,10 @@ def montar(so=None):
     import gerar_apendice as AP                 # apêndice no fim: slides de apoio para a arguição
     for i, (tit, f, nota) in enumerate(AP.APENDICE):
         deck.append({"n": len(deck) + 1, "titulo": tit, "secao": 8, "html": f(), "pronto": True, "notas": nota})
+    import guiao                                  # guião completo nas notas do orador
+    for x in deck:
+        if int(x["n"]) in guiao.G:
+            x["notas"] = guiao.notas_pptx(int(x["n"]))
     json.dump(deck, open(os.path.join(D, "..", "pptx", "deck_humano_M.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 
