@@ -1,16 +1,16 @@
-"""Anima o PPTX seccionado (saída de exportar_nativo.js) como um roteiro de apresentação.
+"""Anima o PPTX seccionado (saída de exportar_nativo.js): montagem automática, peça por peça, discreta.
 
 Princípios
-  • Cada slide entra com a sua BASE visível (título, fonte e o que abre a fala).
-  • O elemento principal entra SOZINHO logo depois (gráfico «Revelar» na direção do tempo; diagrama por blocos).
-  • Cada CLIQUE revela o bloco seguinte no momento em que o guião fala dele (0 a 3 cliques por slide).
-  • Os blocos viram GRUPOS nomeados do PowerPoint (Painel de seleção limpo; um efeito por grupo).
-  • Quatro efeitos só, sempre os mesmos, com saída suave: Esmaecer (blocos de texto), Flutuar curto (colunas),
-    Revelar da esquerda (gráficos, diagramas, divisórias) e Zoom sutil (números-chave).
-  • Transição: Esmaecer rápido; Transformar (Morph) onde o mesmo elemento continua: 2→3, 28→29, 35→36.
-  • Apêndice (40–45) e referências sem animação.
+  • Sem cliques: cada slide se monta sozinho logo após a transição (≈ 1–1,5 s).
+  • Peça por peça, como se o slide fosse desenhado na hora: em cada bloco, primeiro moldura, eixos e linhas;
+    depois as barras crescendo da base, uma a uma, da esquerda para a direita; depois curvas, pontos e ícones;
+    por último os rótulos. Nos diagramas, cada caixa surge e em seguida o seu texto.
+  • Nada desliza: Esmaecer curto nos textos; escala mínima (97 % → 100 %) nas caixas e cartões; «Esticar» da base
+    nas barras; um zoom pequeno nos pontos e ícones. Todas com saída suave.
+  • Transformar (Morph) em todas as transições: o título de um slide vira o título do seguinte; quando os títulos
+    têm uma palavra em comum, ela viaja até o novo lugar (Morph por palavra). Casos especiais: 2→3, 28→29, 35→36.
+  • A ordem dos blocos segue o guião (zonas do PLANO, em px de uma tela 1920 × 1080).
 Uso:  python3 animar_pptx.py <entrada.pptx> <saída.pptx>
-O PLANO (zonas em px de uma tela 1920 × 1080) também é lido por guiao.py para escrever os cliques nas notas.
 """
 import re
 import sys
@@ -28,8 +28,7 @@ def A(*itens):
     return dict(gatilho="auto", itens=list(itens))
 
 
-def K(*itens):
-    return dict(gatilho="clique", itens=list(itens))
+K = A                                    # sem cliques: os antigos passos de clique continuam como blocos, na ordem
 
 
 def colunas(nomes, x0, x1, y0, y1, ef="rise", passo=140, inicio=0):
@@ -129,24 +128,11 @@ PLANO = {
            I("À UNILA", (100, 620, 1100, 750), "rise", 430), I("Acesse o SEEDS", (1140, 145, 1830, 915), "fade", 600))],
 }
 REGRA = {14: "maior", 24: "maior", 25: "maior", 26: "maior", 27: "maior", 34: "maior"}   # demais: o passo mais tardio
-DUR = {"fade": 450, "rise": 500, "wipe": 800, "zoom": 450}
 MORPH = {3: (2, [("01", "!!secnum"), ("Contextoeobjetivos", "!!sectit")], "byObject"),
          29: (28, [("DemonstraçãodoSEEDS", "!!demo")], "byObject"),
          36: (35, [("Conclusõesetrabalhosfuturos", "!!concl"), ("Conclusões", "!!concl")], "byWord")}
-
-
-def cliques(n):
-    """Resumo do roteiro de animação de um slide (para as notas e o guião)."""
-    passos = PLANO.get(n, [])
-    partes, k = [], 0
-    for p in passos:
-        nomes = ", ".join(dict.fromkeys(i["nome"] for i in p["itens"] if i["nome"] != "Divisória"))
-        if p["gatilho"] == "auto":
-            partes.append(f"entra sozinho: {nomes}")
-        else:
-            k += 1
-            partes.append(f"clique {k}: {nomes}")
-    return partes
+SEPARADORES = {3, 9, 17, 22, 28, 30, 35, 40}
+VAZIAS = {"de", "do", "da", "dos", "das", "e", "a", "o", "no", "na", "em", "com", "para", "×", "—", "–"}
 
 
 # ───────────────────────────────────────────── leitura do XML
@@ -162,8 +148,11 @@ def objetos(xml):
         if not cid or not off:
             continue
         X, Y, W, H = (int(v) / EMU_PX for v in off.groups())
+        geo = re.search(r'<a:prstGeom prst="(\w+)"', x)
+        sz = [int(v) for v in re.findall(r' sz="(\d+)"', x)]
         out.append(dict(id=int(cid.group(1)), nome=cid.group(2), tipo=m.group(1), x=X, y=Y, w=W, h=H,
                         texto="".join(re.findall(r"<a:t>([^<]*)</a:t>", x)), txt="<p:txBody>" in x,
+                        geo=geo.group(1) if geo else "", sz=max(sz) if sz else 0,
                         ini=m.start(), fim=m.end(), xml=x))
     return out
 
@@ -172,10 +161,10 @@ def norm(t):
     return re.sub(r"\s+", "", t)
 
 
-# ───────────────────────────────────────────── efeitos
+# ───────────────────────────────────────────── efeitos (XML do PowerPoint)
 class Ids:
     def __init__(self):
-        self.n = 2
+        self.n = 4
 
     def __call__(self):
         self.n += 1
@@ -188,207 +177,279 @@ def _vis(ids, sp):
             f'</p:cBhvr><p:to><p:strVal val="visible"/></p:to></p:set>')
 
 
-def _filtro(ids, sp, filtro, dur, suave=""):
-    return (f'<p:animEffect transition="in" filter="{filtro}"><p:cBhvr><p:cTn id="{ids()}" dur="{dur}"{suave}/>'
+def _fade(ids, sp, dur):
+    return (f'<p:animEffect transition="in" filter="fade"><p:cBhvr><p:cTn id="{ids()}" dur="{dur}"/>'
             f'<p:tgtEl><p:spTgt spid="{sp}"/></p:tgtEl></p:cBhvr></p:animEffect>')
 
 
 def _anim(ids, sp, attr, de, ate, dur):
+    val = lambda v: f'<p:fltVal val="{v}"/>' if isinstance(v, (int, float)) else f'<p:strVal val="{v}"/>'
     return (f'<p:anim calcmode="lin" valueType="num"><p:cBhvr><p:cTn id="{ids()}" dur="{dur}" decel="100000" fill="hold"/>'
             f'<p:tgtEl><p:spTgt spid="{sp}"/></p:tgtEl><p:attrNameLst><p:attrName>{attr}</p:attrName></p:attrNameLst></p:cBhvr>'
-            f'<p:tavLst><p:tav tm="0"><p:val><p:strVal val="{de}"/></p:val></p:tav>'
-            f'<p:tav tm="100000"><p:val><p:strVal val="{ate}"/></p:val></p:tav></p:tavLst></p:anim>')
+            f'<p:tavLst><p:tav tm="0"><p:val>{val(de)}</p:val></p:tav>'
+            f'<p:tav tm="100000"><p:val>{val(ate)}</p:val></p:tav></p:tavLst></p:anim>')
 
 
-def efeito(ids, sp, ef, atraso, dur, no):
+# efeito → (presetID, subtipo, duração ms, corpo)
+def efeito(ids, sp, ef, atraso, primeiro):
     cid = ids()
-    if ef == "wipe":
-        pre, sub = 22, 8
-        corpo = _vis(ids, sp) + _filtro(ids, sp, "wipe(left)", dur, ' decel="60000"')
-    elif ef == "rise":
-        pre, sub = 42, 0
-        corpo = (_vis(ids, sp) + _filtro(ids, sp, "fade", dur)
-                 + _anim(ids, sp, "ppt_x", "#ppt_x", "#ppt_x", dur) + _anim(ids, sp, "ppt_y", "#ppt_y+0.02", "#ppt_y", dur))
-    elif ef == "zoom":
-        pre, sub = 53, 16
-        corpo = (_vis(ids, sp) + _anim(ids, sp, "ppt_w", "#ppt_w*0.82", "#ppt_w", dur)
-                 + _anim(ids, sp, "ppt_h", "#ppt_h*0.82", "#ppt_h", dur) + _filtro(ids, sp, "fade", dur))
-    else:
-        pre, sub = 10, 0
-        corpo = _vis(ids, sp) + _filtro(ids, sp, "fade", dur)
+    if ef == "barra_v":                                  # Esticar a partir da base
+        pre, sub, dur = 17, 4, 420
+        corpo = (_vis(ids, sp) + _anim(ids, sp, "ppt_x", "#ppt_x", "#ppt_x", dur)
+                 + _anim(ids, sp, "ppt_y", "#ppt_y+#ppt_h/2", "#ppt_y", dur)
+                 + _anim(ids, sp, "ppt_w", "#ppt_w", "#ppt_w", dur) + _anim(ids, sp, "ppt_h", 0, "#ppt_h", dur)
+                 + _fade(ids, sp, 160))
+    elif ef == "barra_h":                                # Esticar a partir da esquerda
+        pre, sub, dur = 17, 8, 480
+        corpo = (_vis(ids, sp) + _anim(ids, sp, "ppt_x", "#ppt_x-#ppt_w/2", "#ppt_x", dur)
+                 + _anim(ids, sp, "ppt_y", "#ppt_y", "#ppt_y", dur)
+                 + _anim(ids, sp, "ppt_w", 0, "#ppt_w", dur) + _anim(ids, sp, "ppt_h", "#ppt_h", "#ppt_h", dur)
+                 + _fade(ids, sp, 160))
+    elif ef in ("caixa", "destaque", "ponto"):           # Zoom discreto com esmaecer
+        esc = {"caixa": 0.97, "destaque": 0.92, "ponto": 0.55}[ef]
+        pre, sub, dur = 53, 16, {"caixa": 420, "destaque": 450, "ponto": 320}[ef]
+        corpo = (_vis(ids, sp) + _anim(ids, sp, "ppt_w", f"#ppt_w*{esc}", "#ppt_w", dur)
+                 + _anim(ids, sp, "ppt_h", f"#ppt_h*{esc}", "#ppt_h", dur) + _fade(ids, sp, dur))
+    else:                                                # Esmaecer
+        pre, sub, dur = 10, 0, 380
+        corpo = _vis(ids, sp) + _fade(ids, sp, dur)
+    no = "afterEffect" if primeiro else "withEffect"
     return (f'<p:par><p:cTn id="{cid}" presetID="{pre}" presetClass="entr" presetSubtype="{sub}" fill="hold" grpId="0" '
             f'nodeType="{no}"><p:stCondLst><p:cond delay="{int(atraso)}"/></p:stCondLst><p:childTnLst>{corpo}'
             f'</p:childTnLst></p:cTn></p:par>')
 
 
-def timing(passos, bld):
-    """passos = [(gatilho, [(spid, efeito, atraso, dur)])]."""
-    ids = Ids()
-    grupos = []
-    for gat, efs in passos:
-        if not efs:
-            continue
-        efs = sorted(efs, key=lambda e: e[2])
-        cond = ('<p:cond delay="indefinite"/><p:cond evt="onBegin" delay="0"><p:tn val="2"/></p:cond>'
-                if gat == "auto" and not grupos else '<p:cond delay="indefinite"/>')
-        no0 = "afterEffect" if gat == "auto" else "clickEffect"
-        c1, c2 = ids(), ids()
-        corpo = "".join(efeito(ids, sp, ef, a, d, no0 if i == 0 else "withEffect") for i, (sp, ef, a, d) in enumerate(efs))
-        grupos.append(f'<p:par><p:cTn id="{c1}" fill="hold"><p:stCondLst>{cond}</p:stCondLst><p:childTnLst>'
-                      f'<p:par><p:cTn id="{c2}" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>'
-                      f'{corpo}</p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par>')
-    if not grupos:
+def timing(lista, bld):
+    """lista = [(spid, efeito, atraso_ms)]: tudo num único bloco automático, logo após a transição."""
+    if not lista:
         return ""
+    ids = Ids()
+    lista = sorted(lista, key=lambda e: e[2])
+    efs = "".join(efeito(ids, sp, ef, a, i == 0) for i, (sp, ef, a) in enumerate(lista))
     bl = "".join(f'<p:bldP spid="{sp}" grpId="0"{"" if tx else " animBg=\"1\""}/>' for sp, tx in bld)
     return ('<p:timing><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot"><p:childTnLst>'
             '<p:seq concurrent="1" nextAc="seek"><p:cTn id="2" dur="indefinite" nodeType="mainSeq"><p:childTnLst>'
-            + "".join(grupos) +
-            '</p:childTnLst></p:cTn><p:prevCondLst><p:cond evt="onPrev" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond>'
-            '</p:prevCondLst><p:nextCondLst><p:cond evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond>'
-            '</p:nextCondLst></p:seq></p:childTnLst></p:cTn></p:par></p:tnLst>'
+            '<p:par><p:cTn id="3" fill="hold"><p:stCondLst><p:cond delay="indefinite"/>'
+            '<p:cond evt="onBegin" delay="0"><p:tn val="2"/></p:cond></p:stCondLst><p:childTnLst>'
+            f'<p:par><p:cTn id="4" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>{efs}'
+            '</p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn>'
+            '<p:prevCondLst><p:cond evt="onPrev" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:prevCondLst>'
+            '<p:nextCondLst><p:cond evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst>'
+            '</p:seq></p:childTnLst></p:cTn></p:par></p:tnLst>'
             + (f"<p:bldLst>{bl}</p:bldLst>" if bl else "") + "</p:timing>")
 
 
-def transicao(n):
+def transicao(n, opcao):
     if n == 1:
         return ""
     mc = '<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006">'
-    if n in MORPH:
-        return (mc + '<mc:Choice xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" '
-                'xmlns:p159="http://schemas.microsoft.com/office/powerpoint/2015/09/main" Requires="p159">'
-                f'<p:transition spd="slow" p14:dur="1000"><p159:morph option="{MORPH[n][2]}"/></p:transition></mc:Choice>'
+    if opcao == "fade":
+        return (mc + '<mc:Choice xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" Requires="p14">'
+                '<p:transition spd="med" p14:dur="600"><p:fade/></p:transition></mc:Choice>'
                 '<mc:Fallback><p:transition spd="med"><p:fade/></p:transition></mc:Fallback></mc:AlternateContent>')
-    return (mc + '<mc:Choice xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" Requires="p14">'
-            '<p:transition spd="fast" p14:dur="450"><p:fade/></p:transition></mc:Choice>'
-            '<mc:Fallback><p:transition spd="fast"><p:fade/></p:transition></mc:Fallback></mc:AlternateContent>')
+    return (mc + '<mc:Choice xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" '
+            'xmlns:p159="http://schemas.microsoft.com/office/powerpoint/2015/09/main" Requires="p159">'
+            f'<p:transition spd="slow" p14:dur="800"><p159:morph option="{opcao}"/></p:transition></mc:Choice>'
+            '<mc:Fallback><p:transition spd="med"><p:fade/></p:transition></mc:Fallback></mc:AlternateContent>')
+
+
+# ───────────────────────────────────────────── classificação e ordem das peças
+def classe(o):
+    a = o["w"] * o["h"]
+    if o["txt"] and o["texto"].strip():
+        return "texto"
+    if o["nome"].split()[-2:-1] == ["Linha"] or o["geo"] == "line":
+        return "linha"
+    if o["tipo"] == "sp":
+        if o["geo"] == "ellipse" and a < 6000:
+            return "ponto"
+        if o["geo"] in ("rect", "") and o["w"] <= 70 and o["h"] >= 1.3 * o["w"] and o["h"] > 12:
+            return "barra_v"
+        if o["geo"] in ("rect", "roundRect") and o["h"] <= 44 and o["w"] >= 2.5 * o["h"] and o["w"] < 900 and o["h"] > 6:
+            return "barra_h"
+        return "caixa"
+    return "icone" if a < 5000 else "imagem"
+
+
+def dentro(o, c):
+    cx, cy = o["x"] + o["w"] / 2, o["y"] + o["h"] / 2
+    return c is not o and c["x"] <= cx <= c["x"] + c["w"] and c["y"] <= cy <= c["y"] + c["h"] and o["w"] * o["h"] < c["w"] * c["h"]
+
+
+def ordenar_bloco(ms, destaque):
+    """Devolve [(obj, efeito, atraso_relativo)] para um bloco: peça por peça, como se fosse desenhado."""
+    for o in ms:
+        o["cl"] = classe(o)
+    caixas = [o for o in ms if o["cl"] == "caixa" and o["w"] * o["h"] > 4000]
+    pai = {}
+    for o in ms:
+        cs = [c for c in caixas if dentro(o, c)]
+        if cs:
+            pai[o["id"]] = min(cs, key=lambda c: c["w"] * c["h"])["id"]
+    topo = [o for o in ms if o["id"] not in pai]
+    diagrama = sum(1 for c in caixas if c["id"] not in pai and any(p == c["id"] for p in pai.values())) >= 3
+    RANK = {"caixa": 0, "linha": 1, "barra_v": 2, "barra_h": 2, "imagem": 3, "ponto": 4, "icone": 4, "texto": 5}
+    if diagrama:
+        topo.sort(key=lambda o: (round(o["x"] / 160), o["y"]))
+    else:
+        topo.sort(key=lambda o: (RANK[o["cl"]], round(o["y"] / 14) if o["cl"] == "texto" else 0, o["x"], o["y"]))
+    n = len(topo)
+    passo = max(22, min(70, 520 / max(1, n - 1)))
+    saida, t = [], {}
+    for j, o in enumerate(topo):
+        t[o["id"]] = j * passo
+    filhos = {}
+    for o in ms:
+        if o["id"] in pai:
+            filhos.setdefault(pai[o["id"]], []).append(o)
+    pendentes = list(filhos.items())
+    while pendentes:                                     # filhos aparecem logo depois da sua caixa
+        resto = []
+        for cid, fs in pendentes:
+            if cid not in t:
+                resto.append((cid, fs)); continue
+            fs.sort(key=lambda o: (RANK[o["cl"]] if o["cl"] != "texto" else 5, round(o["y"] / 14), o["x"]))
+            for k, o in enumerate(fs):
+                t[o["id"]] = t[cid] + 110 + k * 35
+        if len(resto) == len(pendentes):
+            break
+        pendentes = resto
+    for o in ms:
+        ef = {"texto": "fade", "linha": "fade", "imagem": "fade", "caixa": "caixa", "ponto": "ponto",
+              "icone": "ponto", "barra_v": "barra_v", "barra_h": "barra_h"}[o["cl"]]
+        if destaque and o["cl"] == "texto":
+            ef = "destaque"
+        saida.append((o, ef, t.get(o["id"], 0)))
+    fim = max((a for _, _, a in saida), default=0)
+    return saida, fim
+
+
+# ───────────────────────────────────────────── título e Morph
+def titulo(objs, n):
+    tx = [o for o in objs if o["txt"] and o["texto"].strip() and o["y"] < 925]
+    if n in SEPARADORES:
+        c = [o for o in tx if not o["texto"].strip().isdigit() and o["y"] > 200]
+    else:
+        c = [o for o in tx if o["y"] + o["h"] < 170]
+    return max(c, key=lambda o: o["sz"]) if c else None
+
+
+def palavras(t):
+    return {w.lower().strip("():,.") for w in t.split()} - VAZIAS
+
+
+def opcao_morph(n, tit, tit_ant):
+    if n == 1:
+        return None
+    if n == 2:
+        return "fade"
+    if n in MORPH:
+        return MORPH[n][2]
+    if tit and tit_ant and {w for w in palavras(tit) & palavras(tit_ant) if len(w) >= 3}:
+        return "byWord"
+    return "byObject"
 
 
 # ───────────────────────────────────────────── um slide
-def processar(n, xml):
+HERDA = {4: "!!sectit", 30: "!!demo", 37: "!!concl"}          # o título seguinte herda o nome especial (pareamento)
+
+
+def processar(n, xml, tit_ant, nome_ant):
     objs = objetos(xml)
-    # nomes únicos por slide e nomes forçados da Transformação
     forc = {}
     for dst, (src, pares, _) in MORPH.items():
         if n in (src, dst):
             forc.update({t: nome for t, nome in pares})
-    usados, novo_xml, pos = set(), [], 0
+    t_obj = titulo(objs, n)
+    usados, partes, pos = set(), [], 0
     for o in objs:
         nome = o["nome"] if o["nome"] == "Fundo" else f"s{n:02d} {o['nome']}"
         t = norm(o["texto"])
         if t in forc and forc[t] not in usados:
             nome = forc[t]; usados.add(nome)
-        novo_xml.append(xml[pos:o["ini"]]); novo_xml.append(o["xml"].replace(f'name="{o["nome"]}"', f'name="{nome}"', 1))
+        elif t_obj is not None and o["id"] == t_obj["id"] and n != 1:
+            nome = HERDA.get(n, "!!titulo")
+        partes.append(xml[pos:o["ini"]]); partes.append(o["xml"].replace(f'name="{o["nome"]}"', f'name="{nome}"', 1))
         pos = o["fim"]
-    novo_xml.append(xml[pos:])
-    xml = "".join(novo_xml)
-    objs = objetos(xml)
-
-    plano = PLANO.get(n, [])
-    itens = [(si, it) for si, p in enumerate(plano) for it in p["itens"]]
-    regra = REGRA.get(n, "ultimo")
-    dono = {}
-    for o in objs:
-        if o["nome"] == "Fundo" or o["y"] + o["h"] < 165 or o["y"] > 925:
-            continue
-        if o["nome"].startswith("!!") and n in MORPH:
-            continue
-        if o["tipo"] == "pic" and o["w"] * o["h"] > 0.75 * AREA_UTIL:
-            continue                                            # moldura/estrutura do slide: fica parada
-        x0, y0, x1, y1 = o["x"], o["y"], o["x"] + o["w"], o["y"] + o["h"]
-        cont, inter = [], []
-        for k, (si, it) in enumerate(itens):
-            a, b, c, d = it["reg"]
-            ov = max(0, min(x1, c) - max(x0, a)) * max(0, min(y1, d) - max(y0, b))
-            area = max(1.0, o["w"] * o["h"])
-            if (x0 >= a - 6 and y0 >= b - 6 and x1 <= c + 6 and y1 <= d + 6) or ov >= 0.85 * area:
-                cont.append(((c - a) * (d - b), k))
-            if ov > 0 or (o["w"] < 1 or o["h"] < 1) and a <= (x0 + x1) / 2 <= c and b <= (y0 + y1) / 2 <= d:
-                inter.append((ov, k))
-        if cont:
-            dono[o["id"]] = min(cont)[1]
-        elif inter:
-            dono[o["id"]] = (max(inter)[1] if regra == "maior"
-                             else max(inter, key=lambda e: (itens[e[1]][0], itens[e[1]][1]["atraso"]))[1])
-    # grupos: membros (exceto os de nome forçado) viram <p:grpSp> na posição do primeiro membro
-    membros = {}
-    for o in objs:
-        if o["id"] in dono:
-            membros.setdefault(dono[o["id"]], []).append(o)
-    prox = max(o["id"] for o in objs) + 1
-    alvo, bld = {}, []
-    trocas = {}                                                  # ini do 1.º membro → xml do grupo; demais membros removidos
-    remover = set()
-    for k, ms in membros.items():
-        nome = itens[k][1]["nome"]
-        soltos = [o for o in ms if o["nome"].startswith("!!")]
-        grp = [o for o in ms if not o["nome"].startswith("!!")]
-        alvo[k] = [o["id"] for o in soltos]
-        for o in soltos:
-            bld.append((o["id"], o["txt"]))
-        if len(grp) == 1:
-            o = grp[0]
-            trocas[o["ini"]] = (o["fim"], o["xml"].replace(f'name="{o["nome"]}"', f'name="{nome}"', 1))
-            alvo[k].append(o["id"])
-            if o["tipo"] == "sp":
-                bld.append((o["id"], o["txt"]))
-        elif grp:
-            X0 = min(o["x"] for o in grp); Y0 = min(o["y"] for o in grp)
-            X1 = max(o["x"] + o["w"] for o in grp); Y1 = max(o["y"] + o["h"] for o in grp)
-            off = f'<a:off x="{round(X0 * EMU_PX)}" y="{round(Y0 * EMU_PX)}"/>'
-            ext = f'<a:ext cx="{max(1, round((X1 - X0) * EMU_PX))}" cy="{max(1, round((Y1 - Y0) * EMU_PX))}"/>'
-            chf = off.replace("a:off", "a:chOff"); che = ext.replace("a:ext", "a:chExt")
-            g = (f'<p:grpSp><p:nvGrpSpPr><p:cNvPr id="{prox}" name="{nome}"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>'
-                 f'<p:grpSpPr><a:xfrm>{off}{ext}{chf}{che}</a:xfrm></p:grpSpPr>'
-                 + "".join(o["xml"] for o in sorted(grp, key=lambda o: o["ini"])) + "</p:grpSp>")
-            pri = min(grp, key=lambda o: o["ini"])
-            trocas[pri["ini"]] = (pri["fim"], g)
-            for o in grp:
-                if o is not pri:
-                    remover.add(o["ini"])
-            alvo[k].append(prox)
-            prox += 1
-    partes, pos = [], 0
-    for o in objs:
-        if o["ini"] in trocas:
-            partes.append(xml[pos:o["ini"]]); partes.append(trocas[o["ini"]][1]); pos = o["fim"]
-        elif o["ini"] in remover:
-            partes.append(xml[pos:o["ini"]]); pos = o["fim"]
     partes.append(xml[pos:])
     xml = "".join(partes)
+    objs = objetos(xml)
+    tobj = next((o for o in objs if o["nome"].startswith("!!") and o["nome"] != "!!secnum"), None)
+    tit, nome_tit = (tobj["texto"], tobj["nome"]) if tobj else ("", "")
 
-    passos = []
-    for si, p in enumerate(plano):
-        efs = []
-        for k, (sj, it) in enumerate(itens):
-            if sj != si:
-                continue
-            ef, dur = it["ef"], it["dur"] or DUR[it["ef"]]
-            for sp in alvo.get(k, []):
-                solto = any(o["id"] == sp and o["nome"].startswith("!!") for o in objs)
-                efs.append((sp, "fade" if solto else ef, it["atraso"] + (120 if solto else 0), 450 if solto else dur))
-        passos.append((p["gatilho"], efs))
-    extra = transicao(n) + timing(passos, sorted(set(bld)))
+    plano = PLANO.get(n, [])
+    itens = [it for p in plano for it in p["itens"]]
+    regra = REGRA.get(n, "ultimo")
+    animaveis = []
+    for o in objs:
+        if o["nome"] == "Fundo" or o["nome"].startswith("!!"):
+            continue                                        # título e peças da Transformação chegam com a transição
+        if o["tipo"] == "pic" and o["w"] * o["h"] > 0.75 * AREA_UTIL:
+            continue                                        # estrutura do slide (réguas): fica parada
+        if o["y"] > 960 or (o["y"] > 925 and not o["txt"]):
+            continue                                        # rodapé institucional e número da página
+        if o["txt"] and re.fullmatch(r"\d+", o["texto"].strip()) and o["y"] > 960:
+            continue
+        animaveis.append(o)
+    if not plano:
+        animaveis = [] if (n in SEPARADORES or n == 38 or n >= 40) else animaveis
+    blocos = [[] for _ in itens]
+    resto = []
+    for o in animaveis:
+        x0, y0, x1, y1 = o["x"], o["y"], o["x"] + o["w"], o["y"] + o["h"]
+        cont, inter = [], []
+        for k, it in enumerate(itens):
+            a, b, c, d = it["reg"]
+            ov = max(0, min(x1, c) - max(x0, a)) * max(0, min(y1, d) - max(y0, b))
+            if (x0 >= a - 6 and y0 >= b - 6 and x1 <= c + 6 and y1 <= d + 6) or ov >= 0.85 * max(1.0, o["w"] * o["h"]):
+                cont.append(((c - a) * (d - b), k))
+            elif ov > 0:
+                inter.append((ov, k))
+        if cont:
+            blocos[min(cont)[1]].append(o)
+        elif inter:
+            blocos[(max(inter)[1] if regra == "maior" else max(k for _, k in inter))].append(o)
+        else:
+            resto.append(o)
+    fonte = [o for o in resto if o["y"] > 925]
+    resto = [o for o in resto if o["y"] <= 925]
+    # sequência: o que não está em bloco (equações, textos de base) primeiro; depois os blocos na ordem do guião
+    seq = ([(resto, False)] if resto else []) + [(b, itens[k]["ef"] == "zoom") for k, b in enumerate(blocos) if b]
+    lista, t0, fims = [], 0, []
+    for ms, dest in seq:
+        sai, fim = ordenar_bloco(ms, dest)
+        lista += [(o, ef, t0 + a) for o, ef, a in sai]
+        t0 += max(140, min(320, 0.55 * fim + 120))
+    if fonte:
+        lista += [(o, "fade", max(0, t0 - 200)) for o in fonte]
+    teto = max((a for _, _, a in lista), default=0)
+    if teto > 1150:
+        lista = [(o, ef, a * 1150 / teto) for o, ef, a in lista]
+    bld = sorted({(o["id"], bool(o["txt"] and o["texto"].strip())) for o, _, _ in lista if o["tipo"] == "sp"})
+    opc = opcao_morph(n, tit, tit_ant)
+    if opc == "byWord" and n not in MORPH and nome_tit != nome_ant:
+        opc = "byObject"                                    # palavras só viajam entre títulos pareados
+    extra = (transicao(n, opc) if opc else "") + timing([(o["id"], ef, a) for o, ef, a in lista], bld)
     xml = xml.replace("</p:clrMapOvr>", "</p:clrMapOvr>" + extra, 1)
-    vazios = [it["nome"] for k, (si, it) in enumerate(itens) if not alvo.get(k)]
-    return xml, passos, vazios
+    fim = max((a for _, _, a in lista), default=0)
+    return xml, tit, opc, len(lista), fim, nome_tit
 
 
 if __name__ == "__main__":
     ENT, SAI = sys.argv[1], sys.argv[2]
     zin = zipfile.ZipFile(ENT)
     zout = zipfile.ZipFile(SAI, "w", zipfile.ZIP_DEFLATED)
+    slides = {}
     for item in zin.infolist():
-        dados = zin.read(item.filename)
         m = re.fullmatch(r"ppt/slides/slide(\d+)\.xml", item.filename)
         if m:
-            n = int(m.group(1))
-            xml, passos, vazios = processar(n, dados.decode("utf-8"))
-            dados = xml.encode("utf-8")
-            if passos or n in MORPH:
-                k = sum(1 for g, e in passos if g == "clique")
-                auto = max((a + d for g, e in passos if g == "auto" for _, _, a, d in e), default=0)
-                print(f"{n:>2}: {k} clique(s) · base + automático em {auto / 1000:.1f} s"
-                      + (f" · Transformar ({MORPH[n][2]})" if n in MORPH else "")
-                      + (f" · SEM OBJETOS: {vazios}" if vazios else ""))
-        zout.writestr(item, dados)
+            slides[int(m.group(1))] = item.filename
+    feitos, tit_ant, nome_ant = {}, "", ""
+    for n in sorted(slides):
+        xml, tit, opc, k, fim, nome_ant_novo = processar(n, zin.read(slides[n]).decode("utf-8"), tit_ant, nome_ant)
+        feitos[slides[n]] = xml.encode("utf-8")
+        print(f"{n:>2}: {k:>3} peças · monta em {(fim + 420) / 1000 if k else 0:.1f} s · transição {opc or '—'}")
+        tit_ant, nome_ant = tit, nome_ant_novo
+    for item in zin.infolist():
+        zout.writestr(item, feitos.get(item.filename, zin.read(item.filename)))
     zout.close()

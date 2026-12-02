@@ -126,9 +126,7 @@ def bloco(x):
          f'<h2>{n} · {html.escape(tit(x["titulo"]))}</h2></div><div class="tm">{tm}</div></div>',
          f'<div class="slide{" peq" if curto else ""}"><img src="file://{img[n]}"></div>',
          f'<div class="rot">Fala</div><div class="fala">{fala_html(g["fala"])}</div>']
-    an = GU.animacao(n)
-    if an:
-        h.append(f'<div class="anim"><b>Animação</b>{esc(" · ".join(an))}</div>')
+
     if g["numeros"] or g["perguntas"] or g["atencao"]:
         h.append('<div class="apoio">')
         if g["numeros"]:
@@ -167,7 +165,7 @@ def capa():
             f'<div class="leg"><b>Como ler.</b> Cada página traz o slide e, embaixo, a <b>fala</b> (o que dizer, em voz alta), '
             f'os <b>números</b> que convém saber de cor, as <b>perguntas</b> prováveis da banca com uma resposta curta, os pontos de '
             f'<b>atenção</b> e a <b>transição</b> para o slide seguinte. <span class="cue">Entre colchetes</span>: gesto ou indicação '
-            f'no slide; <span class="clk">▶ clique</span> marca o momento de avançar a animação. Os tempos supõem fala calma (≈ 138 palavras por minuto). Os slides 40 a 45 (apêndice) só entram se a banca '
+            f'no slide. Cada slide se monta sozinho em cerca de 1,5 s, sem cliques. Os tempos supõem fala calma (≈ 138 palavras por minuto). Os slides 40 a 45 (apêndice) só entram se a banca '
             f'perguntar.</div></section>'
             f'<section class="pag"><h2>Cronograma</h2><table class="cr"><tr><th>Nº</th><th>Slide</th><th>Tempo · início</th></tr>'
             + "".join(linhas) + "</table></section>")

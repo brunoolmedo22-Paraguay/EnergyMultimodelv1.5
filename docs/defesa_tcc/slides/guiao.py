@@ -42,7 +42,7 @@ As fontes renováveis intermitentes deixaram de ser uma alternativa cara. Entre 
 
 [aponte o gráfico] No Brasil, as duas fontes eram meio por cento da geração em 2011 e chegaram a 26,4 % em 2025. E boa parte dessa expansão não está em grandes usinas: 60 % da geração solar já acontece junto à carga.
 
-[clique] Com isso, a diversificação deixou de ser uma questão só do planejamento nacional. Residências, comércios, edificações, localidades isoladas e até embarcações reúnem hoje várias fontes no mesmo sistema. E várias fontes no mesmo sistema exigem coordenação: alguém precisa decidir, a cada intervalo, quanto cada uma fornece.
+Com isso, a diversificação deixou de ser uma questão só do planejamento nacional. Residências, comércios, edificações, localidades isoladas e até embarcações reúnem hoje várias fontes no mesmo sistema. E várias fontes no mesmo sistema exigem coordenação: alguém precisa decidir, a cada intervalo, quanto cada uma fornece.
 """,
   numeros=["LCOE 2010–2024: −90 % solar FV, −70 % eólica terrestre [1]",
            "Eólica + solar: 0,5 % (2011) → 26,4 % (2025) da geração brasileira [3]",
@@ -57,9 +57,9 @@ As decisões têm consequências futuras, e o setor elétrico brasileiro conhece
 
 [aponte o gráfico] Esta é a forma clássica do problema, do livro do ONS. Quanto mais água guardo no reservatório, maior o custo imediato e menor o custo futuro. A melhor decisão minimiza a soma: é o ponto em que as inclinações se compensam, e essa inclinação é o valor da água.
 
-[clique] O setor calcula isso com a cadeia de modelos do CEPEL: NEWAVE, DECOMP e DESSEM, do longo prazo à programação diária. Os modelos de horizonte maior entregam aos menores o valor da água guardada.
+O setor calcula isso com a cadeia de modelos do CEPEL: NEWAVE, DECOMP e DESSEM, do longo prazo à programação diária. Os modelos de horizonte maior entregam aos menores o valor da água guardada.
 
-[clique] Numa microrrede, o dilema é o mesmo. A energia que tiro da bateria agora pode faltar na ponta, quando a tarifa é maior. Ligar uma célula a combustível obriga a mantê-la ligada por um tempo mínimo. E o objetivo depende do sistema: conectada, reduzir o custo; isolada, garantir a demanda.
+Numa microrrede, o dilema é o mesmo. A energia que tiro da bateria agora pode faltar na ponta, quando a tarifa é maior. Ligar uma célula a combustível obriga a mantê-la ligada por um tempo mínimo. E o objetivo depende do sistema: conectada, reduzir o custo; isolada, garantir a demanda.
 """,
   numeros=["Ótimo: ∂FCI/∂V = −∂FCF/∂V (ONS 2020, p. 98, eqs. 3.1–3.2) — slide de apoio 41",
            "NEWAVE: médio e longo prazo · DECOMP: curto prazo · DESSEM: programação diária [8–10]"],
@@ -77,7 +77,7 @@ s(6, "0:55", """
 
 Do outro lado, ferramentas como HOMER, pymgrid, PyPSA, oemof e Calliope trocam a composição, mas com estratégias predefinidas ou voltadas ao planejamento.
 
-[clique] Não encontrei uma abordagem que reunisse as duas coisas: compor microrredes diferentes a partir de modelos dos equipamentos e avaliá-las sob um mesmo gerenciamento hierárquico, com rastreabilidade entre configurações, cenários e resultados.
+[aponte «A lacuna»] Não encontrei uma abordagem que reunisse as duas coisas: compor microrredes diferentes a partir de modelos dos equipamentos e avaliá-las sob um mesmo gerenciamento hierárquico, com rastreabilidade entre configurações, cenários e resultados.
 """,
   numeros=["Parisio [17]: estado final só limitado à faixa, sem custo terminal (eqs. 15–17 dele)",
            "Fan [20]: SOC mínimo no fim do dia · Vivas [21]: referência do nível superior",
@@ -95,7 +95,7 @@ Do outro lado, ferramentas como HOMER, pymgrid, PyPSA, oemof e Calliope trocam a
 s(7, "0:40", """
 A pergunta que guia o trabalho é esta: um mesmo gerenciamento energético consegue operar microrredes de composições diferentes, levando em conta o valor futuro da energia armazenada?
 
-O objetivo geral é apresentar o desenvolvimento do SEEDS e avaliar, por estudos computacionais, essa capacidade. [clique] Ele se desdobra em quatro objetivos específicos: integrar os modelos físicos numa representação energética comum; integrar um EMS hierárquico MILP–MPC com sinal de valor futuro; avaliar em dois sistemas distintos, uma microrrede industrial e uma embarcação híbrida; e verificar a expansibilidade e o desempenho computacional.
+O objetivo geral é apresentar o desenvolvimento do SEEDS e avaliar, por estudos computacionais, essa capacidade. Ele se desdobra em quatro objetivos específicos: integrar os modelos físicos numa representação energética comum; integrar um EMS hierárquico MILP–MPC com sinal de valor futuro; avaliar em dois sistemas distintos, uma microrrede industrial e uma embarcação híbrida; e verificar a expansibilidade e o desempenho computacional.
 
 Vou retomar os quatro, um a um, nas conclusões.
 """,
@@ -105,7 +105,7 @@ Vou retomar os quatro, um a um, nas conclusões.
 s(8, "0:45", """
 O SEEDS é uma bancada experimental, no navegador, para compor sistemas elétricos e testar o seu gerenciamento energético.
 
-[clique] Ele resolve justamente o que a literatura avaliava separado: composição variável e gerenciamento avançado. Como? Os modelos físicos dos equipamentos formam o sistema elétrico; um EMS hierárquico MILP–MPC, com valor futuro, decide o despacho; e cada resultado fica registrado.
+Ele resolve justamente o que a literatura avaliava separado: composição variável e gerenciamento avançado. Como? Os modelos físicos dos equipamentos formam o sistema elétrico; um EMS hierárquico MILP–MPC, com valor futuro, decide o despacho; e cada resultado fica registrado.
 
 O que ele oferece é isto: compor sistemas diferentes, operá-los com o mesmo EMS, comparar e reproduzir os resultados. E é pensado para quem pesquisa, ensina, projeta ou opera sistemas elétricos.
 """,
@@ -121,7 +121,7 @@ s(9, "0:05", "Agora, a fundamentação teórica: primeiro os modelos, depois o g
 s(10, "0:50", """
 Cada tecnologia tem o seu modelo físico. Na solar, a temperatura da célula vem da correlação NOCT de Ross, e a potência é corrigida pela temperatura. Na eólica, a curva do fabricante, com a velocidade corrigida pela densidade do ar. Na célula a combustível, o modelo eletroquímico de Altıntaş e Ertan, que parametrizamos num trabalho anterior, apresentado no ENCOM; dele sai o consumo de hidrogênio.
 
-[clique] O ponto importante está embaixo: nenhum desses modelos entra inteiro no otimizador. Cada um entrega ao EMS só o que a decisão precisa: a potência disponível, ou o consumo de hidrogênio por potência.
+[aponte a última linha de cada coluna] O ponto importante está embaixo: nenhum desses modelos entra inteiro no otimizador. Cada um entrega ao EMS só o que a decisão precisa: a potência disponível, ou o consumo de hidrogênio por potência.
 """,
   numeros=["FV: Tc = Ta + (NOCT − 20)/800 · Gef ; correção por γP (eqs. 1–2)",
            "Eólica: v_eq = v (ρ/ρref)^(1/3) (eq. 3) — curva ilustrativa no slide",
@@ -137,7 +137,7 @@ Cada tecnologia tem o seu modelo físico. Na solar, a temperatura da célula vem
 s(11, "0:40", """
 A bateria é representada por um balanço de energia discreto, como no guia da EPRI: a energia do próximo intervalo é a atual, mais o que entra multiplicado pela eficiência de carga, menos o que sai dividido pela eficiência de descarga, sempre entre os limites de estado de carga. No EMS, a autodescarga é desprezada: alfa igual a um.
 
-[clique] A rede entra no ponto de acoplamento comum, como em Parisio: o custo é a energia importada vezes a tarifa de compra, menos a exportada vezes a de venda. Sentidos, limites e tarifas precisam ser declarados; numa microrrede isolada, esses termos simplesmente não existem.
+A rede entra no ponto de acoplamento comum, como em Parisio: o custo é a energia importada vezes a tarifa de compra, menos a exportada vezes a de venda. Sentidos, limites e tarifas precisam ser declarados; numa microrrede isolada, esses termos simplesmente não existem.
 """,
   numeros=["E(t+1) = α E(t) + (ηc Pc − Pd/ηd) Δt ; SOC = E / Cb (eqs. 4–5)",
            "Nos estudos: ηc = ηd = 0,95 (hipóteses de ensaio) e α = 1"],
@@ -151,9 +151,9 @@ A bateria é representada por um balanço de energia discreto, como no guia da E
 s(12, "0:45", """
 Um problema de programação linear inteira mista, o MILP. As variáveis têm duas naturezas: contínuas, que dizem quanto — potência, energia — e binárias, que dizem sim ou não.
 
-[clique] Por que isso importa? A célula a combustível ou está desligada, ou opera entre 10 e 50 kW. Esse conjunto tem um buraco: não é convexo, e a programação linear não o representa. Com uma binária u, ele vira duas desigualdades lineares.
+[aponte o exemplo] Por que isso importa? A célula a combustível ou está desligada, ou opera entre 10 e 50 kW. Esse conjunto tem um buraco: não é convexo, e a programação linear não o representa. Com uma binária u, ele vira duas desigualdades lineares.
 
-[clique] E é a mesma ferramenta que o setor usa: o DESSEM, na programação diária do SIN, é um MILP; e em microrredes esse tipo de formulação já é aplicado ao despacho, como em Parisio.
+E é a mesma ferramenta que o setor usa: o DESSEM, na programação diária do SIN, é um MILP; e em microrredes esse tipo de formulação já é aplicado ao despacho, como em Parisio.
 """,
   numeros=["min cᵀv + gᵀw, sujeito a Av + Bw ≤ b, v ∈ ℝⁿ, w ∈ {0,1}ᵖ (eq. 9)",
            "Pg ∈ {0} ∪ [Pmin, Pmax] ⟺ Pmin·u ≤ Pg ≤ Pmax·u"],
@@ -166,7 +166,7 @@ Um problema de programação linear inteira mista, o MILP. As variáveis têm du
 s(13, "0:40", """
 [aponte a equação] O MILP da microrrede é o balanço do barramento: a renovável aproveitada, a bateria, a célula e a importação atendem a demanda e a exportação. A renovável aproveitada fica limitada pela disponível; a diferença é vertimento.
 
-Cada recurso traz as suas variáveis: contínuas em verde, binárias em vermelho. [clique] O objetivo soma a importação menos a exportação, o hidrogênio e as partidas e paradas. E as binárias ligam as restrições: a bateria não carrega e descarrega ao mesmo tempo, e a célula só gera se estiver ligada.
+Cada recurso traz as suas variáveis: contínuas em verde, binárias em vermelho. O objetivo soma a importação menos a exportação, o hidrogênio e as partidas e paradas. E as binárias ligam as restrições: a bateria não carrega e descarrega ao mesmo tempo, e a célula só gera se estiver ligada.
 """,
   numeros=["Balanço: eq. 11 · objetivo: eq. 10 · bateria/célula: eqs. 12–13"],
   perguntas=[("Onde estão rampas e tempos mínimos?",
@@ -179,7 +179,7 @@ Por isso, a decisão não é tomada uma vez só: é revista a cada intervalo. Is
 
 [aponte o esquema] Em cada instante, ele resolve uma janela de N intervalos, aplica só os m primeiros, atualiza o estado com o que de fato aconteceu e repete. Na CT-046, a janela tem duas horas — oito intervalos de 15 minutos — e aplicamos um.
 
-[clique] O problema é que a janela acaba. [aponte o gráfico da direita] Sem um custo terminal, nada dá valor à energia que sobra no fim da janela, e a otimização tende a esgotá-la. Esse V_f, o custo terminal, é a peça que falta — e é o centro deste trabalho.
+O problema é que a janela acaba. [aponte o gráfico da direita] Sem um custo terminal, nada dá valor à energia que sobra no fim da janela, e a otimização tende a esgotá-la. Esse V_f, o custo terminal, é a peça que falta — e é o centro deste trabalho.
 """,
   numeros=["Eq. 15 · CT-046: N = 8 (2 h), m = 1 · EMB: N = 4 (1 h), m = 1"],
   perguntas=[("Se a previsão é perfeita nos estudos, para que MPC?",
@@ -191,9 +191,9 @@ Por isso, a decisão não é tomada uma vez só: é revista a cada intervalo. Is
 s(15, "1:10", """
 Pela relação de Bellman. Decidir bem é minimizar o custo de agora mais o custo de continuar a partir do estado em que eu termino. Se esse custo de continuação for exato, a janela curta reproduz o ótimo do horizonte completo.
 
-[clique] A inclinação dessa função, em relação à energia armazenada, é o valor de um kWh guardado, em reais. É exatamente o valor da água do SIN, agora para a bateria.
+[aponte o gráfico do meio] A inclinação dessa função, em relação à energia armazenada, é o valor de um kWh guardado, em reais. É exatamente o valor da água do SIN, agora para a bateria.
 
-[clique] Mas há uma diferença importante. [aponte o gráfico da direita] No SIN, esse valor sai dos duais de problemas lineares e convexos. Aqui, com decisões inteiras — ligar ou não a célula — a função pode ser não convexa, ter saltos, e a derivada pode nem existir. O dual do MILP não é um preço. Por isso não usamos duais: o planejador constrói essa função ponto a ponto, como vou mostrar.
+Mas há uma diferença importante. [aponte o gráfico da direita] No SIN, esse valor sai dos duais de problemas lineares e convexos. Aqui, com decisões inteiras — ligar ou não a célula — a função pode ser não convexa, ter saltos, e a derivada pode nem existir. O dual do MILP não é um preço. Por isso não usamos duais: o planejador constrói essa função ponto a ponto, como vou mostrar.
 """,
   numeros=["V_t(x) = min {ℓ_t(x,d) + V_{t+1}(f_t(x,d))} (eq. 16)",
            "J*_k = min {Σ ℓ_t + V_{k+N}(x_{k+N})} (eq. 17) · μ_t = −∂V_t/∂E (eq. 18)"],
@@ -211,7 +211,7 @@ s(16, "0:50", """
 
 O que ele passa ao MPC é a informação de coordenação: o valor futuro, que entra como custo terminal da janela, na equação 17. O MPC decide o despacho, o sistema elétrico executa, e a decisão seguinte parte do estado realizado, não do planejado.
 
-[clique] Em resumo: o planejamento não decide, o valor futuro coordena, e o MPC decide e se corrige.
+[aponte as três frases] Em resumo: o planejamento não decide, o valor futuro coordena, e o MPC decide e se corrige.
 """,
   numeros=["Figura 4.1 do artigo"],
   perguntas=[("Essa hierarquia é o controle primário, secundário e terciário?",
@@ -225,9 +225,9 @@ s(17, "0:05", "Agora, o desenvolvimento do SEEDS.")
 s(18, "0:50", """
 A ideia central da arquitetura é separar o sistema físico da estratégia de gerenciamento.
 
-[aponte a esquerda] À esquerda, a modularidade: os modelos e catálogos, a configuração de cada microrrede, com revisões, e o cenário operativo. [clique] No centro, a integração: tudo vira uma representação energética comum e passa por uma verificação de compatibilidade — o que é representável, o que é excluído, o que impede a execução. [clique] À direita, o EMS hierárquico, em malha fechada.
+[aponte a esquerda] À esquerda, a modularidade: os modelos e catálogos, a configuração de cada microrrede, com revisões, e o cenário operativo. [aponte o centro] No centro, a integração: tudo vira uma representação energética comum e passa por uma verificação de compatibilidade — o que é representável, o que é excluído, o que impede a execução. [aponte a direita] À direita, o EMS hierárquico, em malha fechada.
 
-[clique] Assim, trocar um equipamento muda a instância do problema, não a formulação; e cada resultado fica ligado à revisão e ao cenário que o originaram.
+Assim, trocar um equipamento muda a instância do problema, não a formulação; e cada resultado fica ligado à revisão e ao cenário que o originaram.
 """,
   numeros=["Figura 5.1 do artigo"],
   perguntas=[("Os modelos físicos são chamados dentro do MILP?",
@@ -250,7 +250,7 @@ E toda a não linearidade é resolvida antes do MILP. [percorra as colunas] A so
 s(20, "0:50", """
 [aponte o nível de planejamento] A cada instante de decisão, o planejador parte do estado executado e resolve um plano longo, que não é aplicado. Depois, reotimiza o trecho após a janela várias vezes, cada vez com uma energia inicial diferente: daí sai o custo futuro por pontos, refinado até a tolerância, uma função para cada modo das unidades. Esse é o sinal de valor futuro.
 
-[clique] O MPC verifica o sinal antes de usá-lo — janela, causalidade, domínio e modos. Se não for válido, aplica a degradação declarada. O MILP da janela soma operação e custo futuro; a solução passa por uma verificação independente; só os m primeiros intervalos são aplicados; [clique] e o custo realizado nunca inclui o custo futuro.
+[aponte o nível operacional] O MPC verifica o sinal antes de usá-lo — janela, causalidade, domínio e modos. Se não for válido, aplica a degradação declarada. O MILP da janela soma operação e custo futuro; a solução passa por uma verificação independente; só os m primeiros intervalos são aplicados; e o custo realizado nunca inclui o custo futuro.
 """,
   numeros=["Figura 5.2 do artigo · refinamento até tolerância de R$ 0,05 · limite de viabilidade por bissecção",
            "Degradação: seguir sem valor futuro, impor a energia do plano longo, ou interromper (nos estudos: interromper)"],
@@ -263,9 +263,9 @@ s(20, "0:50", """
   transicao="«Para quem usa, tudo isso vira cinco etapas.»")
 
 s(21, "0:35", """
-Todo estudo segue cinco etapas. Na etapa zero, cria-se a microrrede, com o inventário em revisão. [clique] As outras quatro formam o cenário — inicialização, previsões, estratégia do EMS e execução — salvo como uma versão imutável.
+Todo estudo segue cinco etapas. Na etapa zero, cria-se a microrrede, com o inventário em revisão. As outras quatro formam o cenário — inicialização, previsões, estratégia do EMS e execução — salvo como uma versão imutável.
 
-[clique] Nada é presumido: um valor ausente nunca vira zero, e o que falta volta como pendência às etapas 1 a 3. Cada decisão é verificada. E cada estudo é reprodutível: reabrir uma rodada refaz a auditoria sem otimizar de novo.
+[aponte as três colunas de baixo] Nada é presumido: um valor ausente nunca vira zero, e o que falta volta como pendência às etapas 1 a 3. Cada decisão é verificada. E cada estudo é reprodutível: reabrir uma rodada refaz a auditoria sem otimizar de novo.
 
 São exatamente as etapas que vou mostrar no aplicativo.
 """,
@@ -279,7 +279,7 @@ São exatamente as etapas que vou mostrar no aplicativo.
 s(22, "0:05", "Com a plataforma pronta, os estudos de caso.")
 
 s(23, "0:30", """
-Avaliamos o SEEDS em dois sistemas com filosofias opostas. [aponte a esquerda] Uma microrrede industrial ligada à rede, em que o objetivo é otimizar o preço final pago à concessionária. [clique] E uma embarcação isolada, sem rede, em que é preciso usar bem a bateria e garantir o suprimento da carga com os recursos de bordo.
+Avaliamos o SEEDS em dois sistemas com filosofias opostas. [aponte a esquerda] Uma microrrede industrial ligada à rede, em que o objetivo é otimizar o preço final pago à concessionária. [aponte a direita] E uma embarcação isolada, sem rede, em que é preciso usar bem a bateria e garantir o suprimento da carga com os recursos de bordo.
 
 Os dois sistemas são hipotéticos, e o mesmo EMS, sem reformulação, opera os dois.
 """,
@@ -309,7 +309,7 @@ A potência fotovoltaica não é dado de entrada: o modelo a calcula a partir da
 s(25, "0:40", """
 [aponte a matriz] Quatro configurações que só diferem na composição: só rede; rede e solar; rede e bateria; e as três juntas, com a bateria começando em 30 %. A solar tem 58 kWp, logo abaixo da demanda mínima, e a rede só importa, até 200 kW.
 
-[clique] São 96 intervalos de 15 minutos. A cada intervalo, o MPC resolve uma janela de duas horas e aplica o primeiro; o horizonte longo cobre o resto do dia. A realização é igual à previsão, e não há condição final: quem orienta quanto guardar é o valor futuro, recalculado a cada janela.
+[aponte a malha] São 96 intervalos de 15 minutos. A cada intervalo, o MPC resolve uma janela de duas horas e aplica o primeiro; o horizonte longo cobre o resto do dia. A realização é igual à previsão, e não há condição final: quem orienta quanto guardar é o valor futuro, recalculado a cada janela.
 """,
   numeros=["FV 58 kWp = 100 × CS7L-580MS (4 arranjos de 25) · bateria 200 kWh / 50 kW, SOC 10–90 %",
            "Valor futuro: PWL de 5 a 17 pontos · aceitação: ótimo sem gap, até 60 s por problema"],
@@ -340,7 +340,7 @@ A composição é a mesma nas duas configurações: 3,48 kWp de solar, uma bater
 
 Muda só a bateria. Em C5, ela começa em 50 % e deve terminar com pelo menos 45 kWh. Em C6, começa quase vazia, em 12 %, sem reserva.
 
-[clique] São oito intervalos de 15 minutos, a janela do MPC é de uma hora, e o horizonte longo cobre a missão inteira. O objetivo é consumir o mínimo de hidrogênio.
+São oito intervalos de 15 minutos, a janela do MPC é de uma hora, e o horizonte longo cobre a missão inteira. O objetivo é consumir o mínimo de hidrogênio.
 """,
   numeros=["Bateria 150 kWh / 75 kW (0,5 C), η = 0,95 · PEMFC: mín. 10 kW, rampa 120 kW/min, ligada a 30 kW há 15 min",
            "Valor futuro: PWL de 5 a 50 pontos · C5: 30 kWh acima da reserva · C6: só 3 kWh acima do mínimo"],
@@ -386,11 +386,11 @@ s(30, "0:05", "Voltando aos slides: os resultados.")
 s(31, "1:15", """
 Este é o dia da configuração C4, desenhado pelo próprio SEEDS a partir da rodada gravada. [aponte] A rede embaixo, a solar e a bateria por cima, e a faixa vermelha é a ponta.
 
-[clique] De madrugada e de manhã, a bateria preservou os 60 kWh iniciais, que ali valeriam só 44 centavos. A partir das 15 horas, carregou fora de ponta até 178 kWh — exatamente o necessário para descarregar no limite do banco, 50 kW, durante as três horas de ponta.
+De madrugada e de manhã, a bateria preservou os 60 kWh iniciais, que ali valeriam só 44 centavos. A partir das 15 horas, carregou fora de ponta até 178 kWh — exatamente o necessário para descarregar no limite do banco, 50 kW, durante as três horas de ponta.
 
-[clique] Foram 150 kWh entregues na ponta. Comprados da rede, custariam 290,84 reais; carregar fora de ponta custou 54,90 a mais; o ganho líquido foi de 235,94.
+Foram 150 kWh entregues na ponta. Comprados da rede, custariam 290,84 reais; carregar fora de ponta custou 54,90 a mais; o ganho líquido foi de 235,94.
 
-[clique] E o mais importante para este trabalho: na configuração com bateria, metade dessa carga foi decidida antes de a ponta entrar no horizonte de duas horas do MPC. Nessas janelas, carregar só aumenta o custo da própria janela; quem dá valor a essa energia é o sinal de valor futuro do planejador.
+[aponte o 50,3 %] E o mais importante para este trabalho: na configuração com bateria, metade dessa carga foi decidida antes de a ponta entrar no horizonte de duas horas do MPC. Nessas janelas, carregar só aumenta o custo da própria janela; quem dá valor a essa energia é o sinal de valor futuro do planejador.
 """,
   numeros=["178,04 kWh às 18:00 = 20 + 150/0,95 = 177,89 kWh (diferença de 0,15 kWh)",
            "1 kWh na ponta vindo de energia fora de ponta: R$ 0,490 (ida e volta 0,9025) contra R$ 1,93894",
@@ -412,9 +412,9 @@ Este é o dia da configuração C4, desenhado pelo próprio SEEDS a partir da ro
 s(32, "1:05", """
 Os quatro dias lado a lado, custo a cada 15 minutos, na mesma escala. Só com a rede, o dia custa 1.274 reais, e 41 % disso é pago na ponta, que tem só 13,7 % da energia.
 
-[clique] A solar baixa o custo do meio-dia; como substitui a energia mais barata, a parcela da ponta até sobe, para 47 %. A bateria achata a ponta: a parcela cai para 22 a 27 %.
+A solar baixa o custo do meio-dia; como substitui a energia mais barata, a parcela da ponta até sobe, para 47 %. A bateria achata a ponta: a parcela cai para 22 a 27 %.
 
-[clique] Em C4, a economia é de 409,22 reais por dia, 32,1 %: exatamente a soma da solar com a bateria. Os efeitos se somam porque a solar nunca superou a demanda e a tarifa fora de ponta é única. [clique] E o custo previsto na primeira decisão difere do realizado em um centavo.
+[aponte a caixa verde] Em C4, a economia é de 409,22 reais por dia, 32,1 %: exatamente a soma da solar com a bateria. Os efeitos se somam porque a solar nunca superou a demanda e a tarifa fora de ponta é única. E o custo previsto na primeira decisão difere do realizado em um centavo.
 """,
   numeros=["C1 1.274,25 · C2 1.100,97 (−13,6 %) · C3 1.038,31 (−18,5 %) · C4 865,03 (−32,1 %)",
            "Parcela na ponta: 41,1 · 47,3 · 22,4 · 26,6 %",
@@ -436,9 +436,9 @@ Rodamos a mesma missão duas vezes, mudando só a carga inicial da bateria. Os d
 
 [aponte C5] Em C5, com a bateria a 50 % e reserva final de 45 kWh, a PEMFC fica na base, entre 10 e 20 kW, onde o hidrogênio rende melhor, e a bateria cobre as variações da demanda. A missão termina exatamente na reserva.
 
-[clique] Em C6, com a bateria a 12 %, não há energia para gastar. A PEMFC passa a suprir 88 % da energia, entre 20 e 44 kW, recarrega a própria bateria nos intervalos de baixa demanda, e a bateria só entra nos picos.
+[aponte C6] Em C6, com a bateria a 12 %, não há energia para gastar. A PEMFC passa a suprir 88 % da energia, entre 20 e 44 kW, recarrega a própria bateria nos intervalos de baixa demanda, e a bateria só entra nos picos.
 
-[clique] O consumo de hidrogênio quase dobra: 4,163 contra 2,156 kg. Mesma bateria, mesma missão, mesmo EMS: o que mudou foi o estado inicial, e o gerenciamento se adaptou a ele.
+O consumo de hidrogênio quase dobra: 4,163 contra 2,156 kg. Mesma bateria, mesma missão, mesmo EMS: o que mudou foi o estado inicial, e o gerenciamento se adaptou a ele.
 """,
   numeros=["C5: PEMFC 33,80 kWh (49,6 %), bateria 28,36 kWh (41,6 %), FV 6,05 kWh (8,9 %); correlação bateria × demanda 0,986",
            "Consumo específico da PEMFC: 0,0603 kg/kWh a 10 kW → 0,0768 na potência máxima",
@@ -461,9 +461,9 @@ Rodamos a mesma missão duas vezes, mudando só a carga inicial da bateria. Os d
 s(34, "0:50", """
 [aponte a esquerda] O mesmo código do EMS rodou nove composições, da microrrede só com rede até bateria com duas PEMFC: o MILP da primeira janela vai de 7 a 217 variáveis, com a mesma formulação, os mesmos critérios e a mesma auditoria.
 
-[clique] A PEMFC entra no MILP por uma curva linear por partes de 15 vértices. Comparada ao modelo físico em 402 pontos independentes, o erro máximo foi de 0,087 %, e o consumo nunca foi subestimado.
+[aponte o centro] A PEMFC entra no MILP por uma curva linear por partes de 15 vértices. Comparada ao modelo físico em 402 pontos independentes, o erro máximo foi de 0,087 %, e o consumo nunca foi subestimado.
 
-[clique] As 168 janelas foram resolvidas até a otimalidade, cada decisão em até 5 segundos, e um dia inteiro da microrrede industrial em menos de 5 minutos.
+[aponte os números] As 168 janelas foram resolvidas até a otimalidade, cada decisão em até 5 segundos, e um dia inteiro da microrrede industrial em menos de 5 minutos.
 """,
   numeros=["14 missões sintéticas de 12 h · 168 janelas · 9 composições (6 de um único inventário)",
            "Binárias: 1 a 105 (incluem modo terminal e segmento do valor futuro)",
@@ -487,9 +487,9 @@ Voltando à pergunta do início: sim, um mesmo gerenciamento operou microrredes 
 
 [aponte a esquerda] Na microrrede industrial, a bateria carregou antes de a ponta entrar no horizonte do MPC, guiada pelo valor futuro; a economia foi a soma da solar e da bateria; e o plano coincidiu com o realizado.
 
-[clique] Na embarcação, a demanda foi atendida sem rede: com bateria, a PEMFC ficou na base e a reserva foi cumprida; com pouca bateria, a PEMFC assumiu quase tudo e o hidrogênio quase dobrou.
+[aponte a direita] Na embarcação, a demanda foi atendida sem rede: com bateria, a PEMFC ficou na base e a reserva foi cumprida; com pouca bateria, a PEMFC assumiu quase tudo e o hidrogênio quase dobrou.
 
-[clique] Os quatro objetivos específicos foram cumpridos.
+Os quatro objetivos específicos foram cumpridos.
 """,
   perguntas=[("Quais são as principais limitações?",
               "Realização igual à previsão; sistemas hipotéticos e clima sintético; PEMFC com parametrização aproximada e sempre "
@@ -630,21 +630,9 @@ def notas_pptx(n):
         partes.append("SE PERGUNTAREM\n" + "\n".join(f"• {q}\n  → {a}" for q, a in g["perguntas"]))
     if g["atencao"]:
         partes.append("ATENÇÃO\n" + "\n".join("• " + x for x in g["atencao"]))
-    an = animacao(n)
-    if an:
-        partes.append("ANIMAÇÃO: " + " · ".join(an))
     if g["transicao"]:
         partes.append("TRANSIÇÃO: " + g["transicao"])
     return "\n\n".join(partes)
-
-
-def animacao(n):
-    """Roteiro de animação do slide, lido do plano do PPTX animado (pptx/animar_pptx.py)."""
-    import importlib.util, os
-    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "pptx", "animar_pptx.py")
-    spec = importlib.util.spec_from_file_location("animar_pptx", p)
-    mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
-    return mod.cliques(n)
 
 
 if __name__ == "__main__":
