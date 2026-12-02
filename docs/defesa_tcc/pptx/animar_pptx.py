@@ -263,7 +263,7 @@ def classe(o):
     if o["tipo"] == "sp":
         if o["geo"] == "ellipse" and a < 6000:
             return "ponto"
-        if o["geo"] in ("rect", "") and o["w"] <= 70 and o["h"] >= 1.3 * o["w"] and o["h"] > 12:
+        if o["geo"] in ("rect", "roundRect", "") and o["w"] <= 70 and o["h"] >= 1.3 * o["w"] and o["h"] > 12:
             return "barra_v"
         if o["geo"] in ("rect", "roundRect") and o["h"] <= 44 and o["w"] >= 2.5 * o["h"] and o["w"] < 900 and o["h"] > 6:
             return "barra_h"
@@ -281,6 +281,26 @@ def ordenar_bloco(ms, destaque):
     for o in ms:
         o["cl"] = classe(o)
     caixas = [o for o in ms if o["cl"] == "caixa" and o["w"] * o["h"] > 4000]
+    n_caixas = sum(1 for c in caixas if sum(1 for o in ms if dentro(o, c)) >= 1)
+    if n_caixas < 3:                                     # gráfico: barras-imagem e segmentos empilhados também crescem
+        for o in ms:
+            if o["tipo"] == "pic" and o["w"] <= 70 and o["h"] >= 1.3 * o["w"] and o["h"] > 12:
+                o["cl"] = "barra_v"
+        base = {}                                        # barras sobre a mesma linha de base (inclusive as baixinhas)
+        for o in ms:
+            if o["cl"] in ("caixa", "icone", "imagem", "barra_v") and o["w"] <= 70 and o["h"] >= 2 and not o["txt"]:
+                base.setdefault(round((o["y"] + o["h"]) / 4), []).append(o)
+        for grupo in base.values():
+            if len(grupo) >= 4:
+                for o in grupo:
+                    o["cl"] = "barra_v"
+        barras = [o for o in ms if o["cl"] == "barra_v"]
+        for o in ms:
+            if o["cl"] in ("icone", "imagem", "caixa", "barra_v") and o["w"] <= 70:
+                cx = o["x"] + o["w"] / 2
+                base = [b for b in barras if b is not o and abs(cx - (b["x"] + b["w"] / 2)) < 8 and abs(o["y"] + o["h"] - b["y"]) < 5]
+                if base:
+                    o["cl"] = "barra_v"; o["sobre"] = base[0]["id"]
     pai = {}
     for o in ms:
         cs = [c for c in caixas if dentro(o, c)]
@@ -292,12 +312,18 @@ def ordenar_bloco(ms, destaque):
     if diagrama:
         topo.sort(key=lambda o: (round(o["x"] / 160), o["y"]))
     else:
-        topo.sort(key=lambda o: (RANK[o["cl"]], round(o["y"] / 14) if o["cl"] == "texto" else 0, o["x"], o["y"]))
+        topo.sort(key=lambda o: (RANK[o["cl"]], round(o["y"] / 14) if o["cl"] == "texto" else 0,
+                                 round(o["x"] / 8) if o["cl"] == "barra_v" else o["x"],
+                                 -(o["y"] + o["h"]) if o["cl"] == "barra_v" else o["y"]))
     n = len(topo)
     passo = max(22, min(70, 520 / max(1, n - 1)))
     saida, t = [], {}
     for j, o in enumerate(topo):
         t[o["id"]] = j * passo
+    for _ in range(3):                                   # segmento empilhado cresce quando a base quase terminou
+        for o in topo:
+            if o.get("sobre") in t:
+                t[o["id"]] = t[o["sobre"]] + 330
     filhos = {}
     for o in ms:
         if o["id"] in pai:
